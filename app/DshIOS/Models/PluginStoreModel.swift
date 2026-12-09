@@ -7,7 +7,7 @@ import Combine
 /// user turns on an index source: there is no market the app opens on by itself.
 @MainActor
 
-final class PluginStoreModel: ObservableObject {
+final class PluginStoreModel: ObservableObject, FPPublishesChanges {
     enum Readiness { case checking, preparing, ready, off, unavailable }
 
     let market = PluginMarketModel()

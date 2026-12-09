@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// with what the agent on the computer offers in the ＋ tray: pictures and files where it takes
 /// them, its model and permission, and its slash commands as the draft starts with `/`.
 struct RemoteComposer: View {
-    @Bindable var model: RemoteSessionModel
+    @ObservedObject var model: RemoteSessionModel
     let openOptions: () -> Void
     @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass

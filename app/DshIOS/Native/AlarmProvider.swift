@@ -334,7 +334,7 @@ struct AppAlarm: Identifiable, Equatable {
 /// before the user allowed alarms there are none.
 @MainActor
 
-final class AppAlarms: ObservableObject {
+final class AppAlarms: ObservableObject, FPPublishesChanges {
     private(set) @Published var alarms: [AppAlarm] = []
 
     func follow() async {

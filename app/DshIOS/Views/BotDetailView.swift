@@ -315,7 +315,7 @@ struct BotDetailView: View {
 
 /// A Bot's scheduled tasks, on a page of their own under the Bot's.
 struct BotSchedulesPage: View {
-    let schedules: BotSchedules
+    @ObservedObject let schedules: BotSchedules
 
     var body: some View {
         List { BotScheduleSection(schedules: schedules) }

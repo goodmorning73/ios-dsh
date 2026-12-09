@@ -10,7 +10,7 @@ import Combine
 /// Pinned and unpinned from the app's ··· menu, full screen, in the tab, and on the Mini Apps page.
 /// Deleting the app unpins it.
 @MainActor 
-final class MiniAppPin: ObservableObject {
+final class MiniAppPin: ObservableObject, FPPublishesChanges {
     static let shared = MiniAppPin()
     private static let key = "dsh.miniApp.pinned"
 

@@ -13,7 +13,7 @@ struct SessionTitleMenu: View {
     let sessionId: String
     /// The title from the session's own stream, before the list has it.
     let streamTitle: String?
-    let catalog: AgentPresetCatalog
+    @ObservedObject let catalog: AgentPresetCatalog
     /// More icons share the bar: on a phone the title narrows so it stays between them.
     var crowded = false
     /// 「DeepSeek-V4-Pro · High」, under 模型.

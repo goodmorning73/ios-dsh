@@ -9,6 +9,8 @@ import UIKit
 /// computer goes on without the phone, and the app catches up when it is opened again.
 @MainActor
 final class RemotePresence {
+    let fpTokens = FPObserverTokens()
+    var fpObserving = false
     static let shared = RemotePresence()
 
     private weak var app: AppModel?
@@ -24,9 +26,10 @@ final class RemotePresence {
 
     private func observe() {
         guard let app else { return }
-        let (attention, requests) = withObservationTracking { (app.remote.attention, app.remote.requests) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
-        }
+        let (attention, requests) = (app.remote.attention, app.remote.requests)
+        guard !fpObserving else { announce(attention, requests: requests, in: app); return }
+        fpObserving = true
+        fpObserve(app, fpTokens) { [weak self] in self?.observe() }
         announce(attention, requests: requests, in: app)
     }
 

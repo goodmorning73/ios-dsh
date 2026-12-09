@@ -9,7 +9,7 @@ import SwiftUI
 /// opens in a new tab, or a tab the user brings to the front, does not move the agent elsewhere.
 @MainActor
 
-final class BrowserModel: ObservableObject {
+final class BrowserModel: ObservableObject, FPPublishesChanges {
     @MainActor
     
     final class Tab: Identifiable, ObservableObject {
@@ -95,7 +95,7 @@ final class BrowserModel: ObservableObject {
     // MARK: One per owner
 
     /// The browsers, by owner. Observed, so a conversation can show that its browser has a page.
-    @MainActor final class Registry: ObservableObject {
+    @MainActor final class Registry: ObservableObject, FPPublishesChanges {
         fileprivate(set) var models: [String: BrowserModel] = [:]
     }
     static let registry = Registry()
@@ -344,7 +344,7 @@ final class BrowserModel: ObservableObject {
 
 /// The tabs of a conversation's browser: switch, open, close.
 struct BrowserTabsSheet: View {
-    let model: BrowserModel
+    @ObservedObject let model: BrowserModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

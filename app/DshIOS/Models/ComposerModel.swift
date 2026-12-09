@@ -187,7 +187,7 @@ struct GoalInfo: Equatable {
 /// failure restore (C-20, C-91), commands, the queue and the goal actions.
 @MainActor
 
-final class ComposerModel: ObservableObject {
+final class ComposerModel: ObservableObject, FPPublishesChanges {
     /// Weak: sends and uploads outlive the conversation that started them (the session owns this model).
     private weak var session: SessionModel?
     let sessionId: String

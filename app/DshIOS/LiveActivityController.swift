@@ -14,6 +14,18 @@ import SwiftUI
 /// so no push service is involved.
 @MainActor
 final class LiveActivityController {
+    let fpTokens = FPObserverTokens()
+    var fpObserving = false
+    var fpPendingObserve = false
+    private func scheduleObserve() {
+        guard !fpPendingObserve else { return }
+        fpPendingObserve = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            self.fpPendingObserve = false
+            self.observe()
+        }
+    }
     typealias State = DshActivityAttributes.ContentState
 
     /// Work that runs longer than this gets an activity even if the app stays on screen.
@@ -86,15 +98,13 @@ final class LiveActivityController {
         hold(Self.runningSessions(in: app).first?.id)
         let held = held
         // A voice call has its own activity (`CallActivity`): the agent's waits until it ends.
-        let next = withObservationTracking { CallCenter.shared.active ? nil : Self.state(of: app, held: held) } onChange: { [weak self] in
-            // Not at once: what it reads changes with every piece of a reply as it streams, and
-            // the activity is not drawn that often. A few times a second is as fresh as it shows.
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
-                self?.observe()
-            }
-        }
+        let next = CallCenter.shared.active ? nil : Self.state(of: app, held: held)
         apply(next)
+        guard !fpObserving else { return }
+        fpObserving = true
+        // 粗化: 订阅 app 与 CallCenter, 300ms 合并重绘(原 Observation 按需粒度)。
+        fpObserve(app, fpTokens) { [weak self] in self?.scheduleObserve() }
+        fpObserve(CallCenter.shared, fpTokens) { [weak self] in self?.scheduleObserve() }
     }
 
     /// Follows the session whose step the activity shows.

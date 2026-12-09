@@ -7,7 +7,7 @@ struct CredentialNotice: View {
     let problem: TurnFailure.CredentialProblem
     /// The provider's refusal in its own words; nil when the key never reached it.
     let reason: String?
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     @EnvironmentObject private var app: AppModel
     /// Some provider can answer now; nil until asked.
     @State private var ready: Bool?

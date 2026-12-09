@@ -33,7 +33,7 @@ struct AppUpdate: Equatable {
 /// then GitHub Releases does, except for builds Apple delivered (TestFlight, review),
 /// which never point at a download outside the store.
 @MainActor 
-final class UpdateChecker: ObservableObject {
+final class UpdateChecker: ObservableObject, FPPublishesChanges {
     enum Status: Equatable { case idle, checking, upToDate, failed, available(AppUpdate) }
 
     static let shared = UpdateChecker()

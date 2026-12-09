@@ -85,7 +85,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
 
 /// What the user answered, per app and capability, in the app's own data folder.
 @MainActor 
-final class MiniAppGrants: ObservableObject {
+final class MiniAppGrants: ObservableObject, FPPublishesChanges {
     static let shared = MiniAppGrants()
 
     enum Answer: String, Codable { case allowed, denied }

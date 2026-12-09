@@ -5,7 +5,7 @@ import SwiftUI
 /// to the top bar. Each shows only while there is something to see; a running one carries the green dot.
 struct ConversationActivity: View {
     let sessionId: String
-    let jobs: JobsModel
+    @ObservedObject let jobs: JobsModel
     /// The workbench already shows the browser beside the conversation (iPad).
     let browserShown: Bool
     /// A group chat: its members' browsers and its own, one picture for all of them (`GroupBrowsers`).

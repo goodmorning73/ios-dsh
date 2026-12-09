@@ -58,7 +58,7 @@ func deriveKeyRef(_ provider: String) -> String {
 /// The joined provider rows, re-read whenever settings, credentials or adapters change.
 @MainActor
 
-final class ModelProvidersModel: ObservableObject {
+final class ModelProvidersModel: ObservableObject, FPPublishesChanges {
     private(set) @Published var rows: [ProviderRow] = []
     private(set) @Published var loading = false
     private(set) @Published var ready = false

@@ -183,7 +183,7 @@ extension View {
 /// at the end of the timeline, the last reply, the line saying it is still thinking, a card with a
 /// button to tap, all rise above where the pet rests. One per conversation page.
 @MainActor 
-final class DeskPetRoom: ObservableObject {
+final class DeskPetRoom: ObservableObject, FPPublishesChanges {
     /// The pet's visible part where it rests (not while dragged), in the window. Kept while the pet
     /// hides for a moment (a sheet over the composer, the app in the background): the rows would
     /// jump down and back. Nil when it does not fit.
@@ -269,10 +269,10 @@ private struct PetHitArea: Shape {
 }
 
 struct DeskPetLayer: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     let obstacles: [Anchor<CGRect>]
     let covered: Bool
-    let room: DeskPetRoom
+    @ObservedObject let room: DeskPetRoom
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(PetDefaults.enabled) private var enabled = PetDefaults.initiallyEnabled
     @AppStorage(PetDefaults.style) private var style = PetDefaults.initialStyle
@@ -564,7 +564,7 @@ private struct LiveDeskPet: View {
 }
 
 struct DraftDeskPet: View {
-    let composer: ComposerModel
+    @ObservedObject let composer: ComposerModel
     @AppStorage(PetDefaults.enabled) private var enabled = PetDefaults.initiallyEnabled
     @AppStorage(PetDefaults.style) private var style = PetDefaults.initialStyle
     @AppStorage(PetDefaults.size) private var size = PetDefaults.initialSize

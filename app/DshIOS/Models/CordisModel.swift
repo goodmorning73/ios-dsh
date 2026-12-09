@@ -10,7 +10,7 @@ import Combine
 /// Host-only versions need no such request and run normally.
 @MainActor
 
-final class CordisModel: ObservableObject {
+final class CordisModel: ObservableObject, FPPublishesChanges {
     private(set) @Published var rows: [JSON] = []
     private(set) @Published var loaded = false
     private(set) @Published var failure: String?

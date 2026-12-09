@@ -2,7 +2,7 @@ name: DshIOS
 options:
   bundleIdPrefix: com.wsw
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "16.4"
     # The watch app (DshWatch): what an iPhone on iOS 17 pairs with.
     watchOS: "10.0"
   createIntermediateGroups: true
@@ -201,11 +201,8 @@ targetTemplates:
       - sdk: libiconv.tbd
       - package: SwiftTerm
       - package: SwiftMath
-      - target: DshLiveActivity${edition}
-      # 系统分享面板里的 Fish Pocket：别的 App 分享的内容进新对话或某个 Bot 的输入框。
-      - target: DshShare${edition}
-      # The watch app rides inside the iPhone app and is installed with it.
-      - target: DshWatch${edition}
+      # —— iPadOS 16.5 精简版：免费 Apple ID 不能签 app-extension，
+      # LiveActivity/Share/Watch 三个 target 移出构建（源文件保留）。
     preBuildScripts:
       # The mainland edition's release build writes the service's code into the metadata of the
       # pictures it hands on (Views/AIMark.swift). Without FISH_POCKET_CONTENT_PRODUCER those would
@@ -362,19 +359,9 @@ targetTemplates:
         NSUserActivityTypes: [INSendMessageIntent]
     entitlements:
       path: DshIOS/DshIOS.entitlements
-      properties:
-        com.apple.security.application-groups: ["$(DSH_APP_GROUP)"]
-        # Sign in with Apple (Fish Pocket accounts).
-        com.apple.developer.applesignin: [Default]
-        # 本机能力「健康」。只读：写健康数据责任太大，而且「不得写入虚假数据」
-        # 是硬条款（docs/native-services.md §3、§6.1）。
-        com.apple.developer.healthkit: true
-        # 本机能力「智能家居」。没有它 HomeKit 返回零个家，而那个「零」和「用户
-        # 真的没配过家」长得一模一样——会把配置问题伪装成代码问题。
-        com.apple.developer.homekit: true
-        # 本机能力「天气」和 Mini App 的 weather.*。没有它 WeatherKit 每次都拒绝
-        # （App ID 上也要开 WeatherKit，Capabilities 和 App Services 两处）。
-        com.apple.developer.weatherkit: true
+      # iPadOS 16.5 精简版：免费 Apple ID 的个人 profile 不支持以下 entitlement，
+      # 全部移出（健康/智能家居/天气/FishPocket 账号登录/小组件快照 功能相应在 16 上隐藏）。
+      properties: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(DSH_BUNDLE_ID)
@@ -507,32 +494,12 @@ targets:
     templates: [App]
     templateAttributes:
       edition: ""
-  DshLiveActivity:
-    templates: [LiveActivity]
-  DshShare:
-    templates: [Share]
-  DshWatch:
-    templates: [Watch]
-    # Its own shared scheme, to build and run it alone on a watch simulator.
-    scheme: {}
   # The international edition: the same targets with the GlobalEdition settings. Archive the
   # `DshIOSGlobal` scheme for「Fish Pocket Global」.
   DshIOSGlobal:
     templates: [App]
     templateAttributes:
       edition: Global
-    settings:
-      groups: [GlobalEdition]
-  DshLiveActivityGlobal:
-    templates: [LiveActivity]
-    settings:
-      groups: [GlobalEdition]
-  DshShareGlobal:
-    templates: [Share]
-    settings:
-      groups: [GlobalEdition]
-  DshWatchGlobal:
-    templates: [Watch]
     settings:
       groups: [GlobalEdition]
   # The engine's filesystem view (native/root): libc's path functions, and libSystem re-exported.

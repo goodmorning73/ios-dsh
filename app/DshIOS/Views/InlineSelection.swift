@@ -15,7 +15,7 @@ import UIKit
 @MainActor
 final class InlineSelection {
     @MainActor 
-    final class Slot: ObservableObject {
+    final class Slot: ObservableObject, FPPublishesChanges {
         /// The block whose text is picked from; nil when the message is drawn as usual.
         fileprivate(set) var block: String?
     }

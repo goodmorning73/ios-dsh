@@ -18,7 +18,7 @@ enum VoiceOwner: Hashable {
 /// the app on this device only: DS Bot and DSH know nothing of them.
 @MainActor
 
-final class VoiceChoices: ObservableObject {
+final class VoiceChoices: ObservableObject, FPPublishesChanges {
     static let shared = VoiceChoices()
 
     private static let callKey = "callVoiceOverrides"
@@ -86,7 +86,7 @@ final class VoiceChoices: ObservableObject {
 /// one removed is no longer found, and those go back to the default.
 @MainActor
 
-final class CustomVoices: ObservableObject {
+final class CustomVoices: ObservableObject, FPPublishesChanges {
     static let shared = CustomVoices()
 
     private static let key = "customCallVoices"

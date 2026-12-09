@@ -29,7 +29,7 @@ import UIKit.UIGestureRecognizerSubclass
 /// throughout, as it hangs up by itself once nobody has spoken for a few minutes.
 @MainActor
 
-final class Wellbeing: ObservableObject {
+final class Wellbeing: ObservableObject, FPPublishesChanges {
     static let shared = Wellbeing()
 
     /// The mainland edition. Debug builds take `-dshWellbeing on|off`.

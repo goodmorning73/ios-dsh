@@ -122,7 +122,7 @@ extension BrowserPage {
 /// others lie behind it as the edges of more cards.
 struct BrowserThumbnail: View {
     @EnvironmentObject private var app: AppModel
-    let browser: BrowserModel
+    @ObservedObject let browser: BrowserModel
     /// Whose browser it is, in a group chat.
     var owner: GroupBrowser.Owner?
     /// The group, for its own browser's mark.

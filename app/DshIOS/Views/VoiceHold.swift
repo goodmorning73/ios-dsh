@@ -3,7 +3,7 @@ import SwiftUI
 /// The middle of the composer in voice mode: 按住说话. Holding turns it into the live
 /// waveform; moving up past `cancelDistance` arms the cancel, letting go sends or cancels.
 struct HoldToTalk: View {
-    let voice: VoiceInput
+    @ObservedObject let voice: VoiceInput
     let begin: () -> Void
     let release: () -> Void
     /// Up from where the finger went down, past the bar's top edge to the ✕ above it.
@@ -132,7 +132,7 @@ struct VoiceWaveform: View {
 /// Over the conversation while the bar is held: what has been heard so far, and the ✕ the
 /// finger moves up onto to cancel. It takes no touches: the hold stays with the bar.
 struct VoiceHoldOverlay: View {
-    let voice: VoiceInput
+    @ObservedObject let voice: VoiceInput
 
     var body: some View {
         ZStack(alignment: .bottom) {

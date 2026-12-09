@@ -12,7 +12,7 @@ import Combine
 /// value written here can come back to move the dock that wrote it.
 @MainActor
 
-final class BottomDocks: ObservableObject {
+final class BottomDocks: ObservableObject, FPPublishesChanges {
     private @Published var tops: [UUID: CGFloat] = [:]
     /// The docks on screen, the one that came last at the end.
     private @Published var shown: [UUID] = []

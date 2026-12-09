@@ -17,7 +17,7 @@ enum LaunchTrace {
 }
 
 @MainActor
-final class NodeEngine: ObservableObject {
+final class NodeEngine: ObservableObject, FPPublishesChanges {
     enum Phase: Equatable {
         case starting
         case running(URL, generation: Int)

@@ -77,7 +77,7 @@ struct CallVoice: Identifiable, Hashable {
 /// The call on screen or minimized, at most one at a time, and where it shows.
 @MainActor
 
-final class CallCenter: ObservableObject {
+final class CallCenter: ObservableObject, FPPublishesChanges {
     static let shared = CallCenter()
 
     private(set) @Published var call: VoiceCall?
@@ -157,7 +157,7 @@ final class CallCenter: ObservableObject {
 /// redraw only the face.
 @MainActor
 
-final class CallLevels: ObservableObject {
+final class CallLevels: ObservableObject, FPPublishesChanges {
     /// The microphone (the user) and the reply being heard (her), 0…1.
     @Published var input: Float = 0
     @Published var output: Float = 0
@@ -215,7 +215,8 @@ final class CallLevels: ObservableObject {
 /// judgement of when a sentence ends is Volcengine's.
 @MainActor
 
-final class VoiceCall: ObservableObject {
+final class VoiceCall: ObservableObject, FPPublishesChanges {
+    let fpTokens = FPObserverTokens()
     enum Phase: Equatable {
         case connecting, listening, thinking, speaking
     }
@@ -530,12 +531,8 @@ final class VoiceCall: ObservableObject {
     /// Something to approve or answer comes and goes in the conversation, not in the call.
     private func observeWaiting() {
         guard !ended else { return }
-        withObservationTracking { _ = waitingOnUser } onChange: { [weak self] in
-            Task { @MainActor in
-                self?.updateActivity()
-                self?.observeWaiting()
-            }
-        }
+        _ = waitingOnUser
+        fpObserve(self, fpTokens) { [weak self] in self?.updateActivity() }
     }
 
     // MARK: Controls

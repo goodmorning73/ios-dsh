@@ -243,7 +243,7 @@ private struct PermissionCard: View {
 /// which of its turn's other refusals are fixed too (`DeviceContinue`), and every card about one
 /// capability changes the moment any of them learns something new.
 @MainActor 
-final class CapabilityStates: ObservableObject {
+final class CapabilityStates: ObservableObject, FPPublishesChanges {
     static let shared = CapabilityStates()
     private @Published var permissions: [String: CapabilityPermission] = [:]
     private @Published var policies: [String: DshWritePolicy] = [:]

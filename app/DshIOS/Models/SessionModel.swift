@@ -6,7 +6,7 @@ import UIKit
 /// into a timeline, tracks live assistant output, and sends the user's actions.
 @MainActor
 
-final class SessionModel: ObservableObject {
+final class SessionModel: ObservableObject, FPPublishesChanges {
     let sessionId: String
     private let app: AppModel
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// the user has read what clearing may break and said yes; afterwards the toast says what it freed.
 struct ClearCachePage: View {
     @EnvironmentObject private var app: AppModel
-    let usage: StorageUsage
+    @ObservedObject let usage: StorageUsage
     /// Back to the storage page, whose numbers have been measured again.
     let done: () -> Void
 

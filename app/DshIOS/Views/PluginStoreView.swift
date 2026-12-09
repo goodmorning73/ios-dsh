@@ -764,7 +764,7 @@ private struct StorePackageRow: View {
 struct StoreSourcesSheet: View {
     @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    let model: PluginStoreModel
+    @ObservedObject let model: PluginStoreModel
     @State private var draft = ""
     @State private var confirming: ExampleIndex?
     /// The example being turned on, for its spinner while the market starts.

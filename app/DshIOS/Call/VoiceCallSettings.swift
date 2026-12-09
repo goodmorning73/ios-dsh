@@ -367,7 +367,7 @@ private struct DefaultVoiceRow: View {
 /// A voice heard before it is picked: a line spoken through the same synthesis a call uses.
 @MainActor
 
-final class VoicePreview: ObservableObject {
+final class VoicePreview: ObservableObject, FPPublishesChanges {
     static let shared = VoicePreview()
 
     /// Where the voice will be heard, which the sample line says.

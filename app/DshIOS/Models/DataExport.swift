@@ -13,7 +13,7 @@ extension UTType {
 /// read through the calls the app's own pages use.
 @MainActor
 
-final class DataExport: ObservableObject {
+final class DataExport: ObservableObject, FPPublishesChanges {
     static let format = "fish-pocket-export"
     /// Bumped only when a field changes its meaning; added fields keep it.
     static let version = 1

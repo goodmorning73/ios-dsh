@@ -160,7 +160,7 @@ private struct KeyboardBehindDown: UIViewRepresentable {
 /// it stands at the top, with the countdown of a timed wait (C-116). Picking a single choice
 /// moves on; the free answer is the last choice, its field only there once picked.
 struct QuestionSheet: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     let question: PendingQuestion
     @State private var failure: String?
     @State private var submitting = false
@@ -498,7 +498,7 @@ enum QuestionOption {
 /// Plan review (C-119): the plan's title and first paragraph, the full text one tap away,
 /// then 同意执行 or 要求修改 (which ends the turn; the user answers in the composer).
 struct PlanReviewSheet: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     let question: PendingQuestion
     let review: PlanReview
     @State private var showPlan = false

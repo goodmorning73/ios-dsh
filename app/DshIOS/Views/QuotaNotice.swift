@@ -7,7 +7,7 @@ import SwiftUI
 struct QuotaNotice: View {
     let id: String
     let text: String
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     @EnvironmentObject private var app: AppModel
     /// The route the turn ran on, kept from first sight: switching to Fish Pocket here must not
     /// turn this card into Fish Pocket's own before the message goes out again.
@@ -134,7 +134,7 @@ struct QuotaNotice: View {
 /// the binding page, then the message again. Once a later turn has moved on, a line.
 struct PhoneRequiredNotice: View {
     let id: String
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     @EnvironmentObject private var app: AppModel
 
     private var isLast: Bool { model.items.last?.id == id && !model.running }

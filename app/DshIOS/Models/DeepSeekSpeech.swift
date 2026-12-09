@@ -225,7 +225,7 @@ final class DeepSeekTranscriber: SpeechTranscriber {
 /// (it shows the text while the user speaks), else DeepSeek with the models' own key.
 @MainActor
 
-final class VoicePreferences: ObservableObject {
+final class VoicePreferences: ObservableObject, FPPublishesChanges {
     static let shared = VoicePreferences()
 
     enum Source: String, CaseIterable, Identifiable {
@@ -280,7 +280,7 @@ final class VoicePreferences: ObservableObject {
 /// stops it.
 @MainActor
 
-final class ReadAloud: ObservableObject {
+final class ReadAloud: ObservableObject, FPPublishesChanges {
     static let shared = ReadAloud()
 
     /// The session on screen. A change stops what is being read.

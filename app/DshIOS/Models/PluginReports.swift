@@ -6,7 +6,7 @@ import Combine
 /// taken down.
 @MainActor
 
-final class PluginReports: ObservableObject {
+final class PluginReports: ObservableObject, FPPublishesChanges {
     static let shared = PluginReports()
 
     enum Category: String, CaseIterable, Identifiable {

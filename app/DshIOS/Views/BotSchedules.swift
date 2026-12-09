@@ -25,7 +25,7 @@ enum BotScheduleTarget: Equatable {
 /// them, which also presents the new-task sheet: a section's modifiers would go to every row.
 @MainActor
 
-final class BotSchedules: ObservableObject {
+final class BotSchedules: ObservableObject, FPPublishesChanges {
     let target: BotScheduleTarget
     private(set) @Published var tasks: [JSON] = []
     private(set) @Published var available = true
@@ -105,7 +105,7 @@ extension View {
 /// ds-bot, which moves a task left on an earlier part to the chat's current one as it resumes.
 struct BotScheduleSection: View {
     @EnvironmentObject private var app: AppModel
-    let schedules: BotSchedules
+    @ObservedObject let schedules: BotSchedules
 
     var body: some View {
         Section {

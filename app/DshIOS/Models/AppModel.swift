@@ -111,7 +111,11 @@ struct RenameRequest: Identifiable {
 /// their sessions. Views read it from the environment.
 @MainActor
 
-final class AppModel: ObservableObject {
+final class AppModel: ObservableObject, FPPublishesChanges {
+    /// 子模型 objectWillChange 转发(见 Compatibility/ObservableCompat.swift)。
+    let fpTokens = FPObserverTokens()
+    var fpForwardedIDs = Set<ObjectIdentifier>()
+    var fpForwardTokens = [AnyCancellable]()
     let client: EngineClient
     let mux: StreamMux
     let account: AccountModel
@@ -247,6 +251,7 @@ final class AppModel: ObservableObject {
         account = AccountModel(client: client, mux: mux)
         fishPocket = FishPocketAccount(engine: client)
         cordis.attach(self)
+        for child in [account, fishPocket, cordis, remote] as [AnyObject] { fpForwardChild(child) }
         DeepSeekSpeech.client = client
         ReadAloud.shared.onError = { [weak self] message in self?.showToast(message, tone: .warning) }
         ReadAloud.shared.ownerFor = { [weak self] session in
@@ -285,7 +290,8 @@ final class AppModel: ObservableObject {
             botTeam.start()
             MiniAppAgent.shared.attach(self)
             followChatApps()
-            followMiniAppBackground()
+            fpObserve(self, fpTokens) { [weak self] in self?.followChatApps() }
+            fpObserve(MiniAppBackground.shared, fpTokens) { [weak self] in self?.reportRunning() }
             VoiceMessageSync.shared.attach(self)
             ConnectorsSync.shared.attach(self)
             MinorChats.shared.attach(self)
@@ -741,9 +747,7 @@ final class AppModel: ObservableObject {
     /// A chat app connected, switched off or removed (Bot settings → 聊天软件) changes what keeps
     /// the app alive; the Bot team's state is followed for it.
     private func followChatApps() {
-        let ids = withObservationTracking { chatAppLinks.map(\.id) } onChange: { [weak self] in
-            Task { @MainActor in self?.followChatApps() }
-        }
+        let ids = chatAppLinks.map(\.id)
         guard ids != chatAppIds else { return }
         chatAppIds = ids
         reportRunning()
@@ -751,12 +755,7 @@ final class AppModel: ObservableObject {
 
     /// A Mini App's background script started or stopped changes what keeps the app alive.
     private func followMiniAppBackground() {
-        withObservationTracking { _ = MiniAppBackground.shared.active } onChange: { [weak self] in
-            Task { @MainActor in
-                self?.followMiniAppBackground()
-                self?.reportRunning()
-            }
-        }
+        _ = MiniAppBackground.shared.active
     }
 
     /// The work the 活动 tab lists changed: the background keeper hears it (BackgroundWork.swift).

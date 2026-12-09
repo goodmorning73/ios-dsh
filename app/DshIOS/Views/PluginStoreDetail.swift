@@ -4,7 +4,7 @@ import SwiftUI
 struct StoreEntryDetail: View {
     @EnvironmentObject private var app: AppModel
     let listing: StoreEntry
-    let model: PluginStoreModel
+    @ObservedObject let model: PluginStoreModel
     let install: (MarketChoice) -> Void
     @State private var reporting = false
 

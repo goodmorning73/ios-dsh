@@ -68,7 +68,7 @@ enum TerminalKey: CaseIterable {
 /// attachment stays on screen with its status until `connect()` runs again.
 @MainActor
 
-final class TerminalConnection: ObservableObject {
+final class TerminalConnection: ObservableObject, FPPublishesChanges {
     enum Phase: Equatable {
         case connecting, connected, disconnected
         case failed(String)

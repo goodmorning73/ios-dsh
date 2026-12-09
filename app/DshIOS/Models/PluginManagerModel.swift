@@ -182,7 +182,7 @@ enum PluginAction {
 /// install task.
 @MainActor
 
-final class PluginManagerModel: ObservableObject {
+final class PluginManagerModel: ObservableObject, FPPublishesChanges {
     enum Status { case idle, loading, ready, error, unavailable }
 
     /// Built-in profile bundles stay out of the page even when the profile declares them.

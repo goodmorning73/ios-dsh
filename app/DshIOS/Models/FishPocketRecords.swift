@@ -5,7 +5,7 @@ import Combine
 /// page at a time. Lives as long as the page.
 @MainActor
 
-final class FishPocketRecords: ObservableObject {
+final class FishPocketRecords: ObservableObject, FPPublishesChanges {
     enum Load<Value> {
         case loading
         case failed

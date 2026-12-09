@@ -12,7 +12,7 @@ import SwiftUI
 /// to drive that, and a burst of events coalesces into one read.
 @MainActor
 
-final class SettingsMirror: ObservableObject {
+final class SettingsMirror: ObservableObject, FPPublishesChanges {
     /// The events that invalidate the describe answer (and the credential states derived from it).
     static let events = ["settings/document-updated", "credentials/reference-updated", "llm/adapters-updated"]
 
@@ -254,6 +254,7 @@ extension AppModel {
     func sharedModel<Model: AnyObject>(_ key: UnsafeRawPointer, make: () -> Model) -> Model {
         if let model = objc_getAssociatedObject(self, key) as? Model { return model }
         let model = make()
+        fpForwardChild(model)
         objc_setAssociatedObject(self, key, model, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return model
     }

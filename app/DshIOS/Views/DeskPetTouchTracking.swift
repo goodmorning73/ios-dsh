@@ -5,7 +5,7 @@ import UIKit.UIGestureRecognizerSubclass
 
 @MainActor
 
-final class DeskPetTouches: ObservableObject {
+final class DeskPetTouches: ObservableObject, FPPublishesChanges {
     private(set) @Published var revision = 0
     private(set) @Published var pressed = false
 

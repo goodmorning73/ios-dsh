@@ -8,7 +8,7 @@ import SwiftUI
 /// not only the Bots. Fish Pocket Global asks nothing.
 @MainActor
 
-final class PrivacyConsent: ObservableObject {
+final class PrivacyConsent: ObservableObject, FPPublishesChanges {
     static let shared = PrivacyConsent()
 
     /// Raised when the agreements change enough to be agreed to again.

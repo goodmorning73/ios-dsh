@@ -8,6 +8,8 @@ import WidgetKit
 /// Reloads are asked for only when something was written.
 @MainActor
 final class WidgetSnapshotWriter {
+    let fpTokens = FPObserverTokens()
+    var fpObserving = false
     /// 设置 → 小组件显示会话标题. Off: no title or detail reaches the shared container.
     static let showTitlesKey = "dsh.widget.showTitles"
     /// MainView's current workspace.
@@ -45,10 +47,10 @@ final class WidgetSnapshotWriter {
 
     private func observe() {
         guard let app else { return }
-        let next = withObservationTracking { Self.snapshot(of: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
-        }
-        apply(next)
+        apply(Self.snapshot(of: app))
+        guard !fpObserving else { return }
+        fpObserving = true
+        fpObserve(app, fpTokens) { [weak self] in self?.observe() }
     }
 
     private func apply(_ snapshot: WidgetSnapshot) {

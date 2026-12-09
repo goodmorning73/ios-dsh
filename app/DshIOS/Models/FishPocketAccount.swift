@@ -90,7 +90,7 @@ struct FishPocketPlan: Identifiable {
 /// credentials service, as it gets a DeepSeek API key.
 @MainActor
 
-final class FishPocketAccount: ObservableObject {
+final class FishPocketAccount: ObservableObject, FPPublishesChanges {
     private enum Stored {
         static let session = "session"
         static let refresh = "refresh"

@@ -13,7 +13,7 @@ import SwiftUI
 /// - Files stay on this phone, keyed by session and turn; the conversation shows them under
 ///   that turn.
 @MainActor 
-final class PhoneRecorder: ObservableObject {
+final class PhoneRecorder: ObservableObject, FPPublishesChanges {
     static let shared = PhoneRecorder()
     static let enabledKey = "phoneControlRecording"
     static var enabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }

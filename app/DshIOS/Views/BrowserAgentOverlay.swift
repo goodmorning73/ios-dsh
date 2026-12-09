@@ -4,7 +4,7 @@ import SwiftUI
 /// with the agent: shown while it works, gone once its turn ends or the user takes over. It draws
 /// nothing itself.
 struct BrowserAgentOverlay: View {
-    let model: BrowserPage
+    @ObservedObject let model: BrowserPage
     @EnvironmentObject private var app: AppModel
 
     private var presence: BrowserPresence { model.presence }

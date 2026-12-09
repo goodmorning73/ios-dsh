@@ -8,7 +8,7 @@ import Combine
 /// (`engine/plugins/ios-voice-message`); the app draws each call as a voice bubble.
 @MainActor
 
-final class VoiceMessageSettings: ObservableObject {
+final class VoiceMessageSettings: ObservableObject, FPPublishesChanges {
     static let shared = VoiceMessageSettings()
 
     private static let sessionsKey = "voiceMessage.sessions"
@@ -180,7 +180,7 @@ enum SynthesisVoice: Equatable {
 /// may clear them, and they are made again then.
 @MainActor
 
-final class VoiceMessagePlayer: ObservableObject {
+final class VoiceMessagePlayer: ObservableObject, FPPublishesChanges {
     static let shared = VoiceMessagePlayer()
 
     /// The message being made or played (its tool call's id).

@@ -185,7 +185,7 @@ struct RemoteFieldForm {
 /// shows its fields. A kind this app does not draw says so and points at Agents Anywhere.
 struct RemoteNoticeSheet: View {
     let notice: RemoteNotice
-    let model: RemoteSessionModel
+    @ObservedObject let model: RemoteSessionModel
     @Environment(\.openURL) private var openURL
     @State private var page = 0
     @State private var choices: [String: Set<String>] = [:]
@@ -586,7 +586,7 @@ private struct RemoteCommandBlock: View {
 /// A plan the agent wrote in its plan mode: run it, send it back with a note, or leave it.
 struct RemotePlanSheet: View {
     let plan: RemotePlan
-    let model: RemoteSessionModel
+    @ObservedObject let model: RemoteSessionModel
     @State private var revising = false
     @State private var feedback = ""
     @FocusState private var typing: Bool

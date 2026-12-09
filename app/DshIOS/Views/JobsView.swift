@@ -59,7 +59,7 @@ struct JobRow: Identifiable, Hashable {
 /// open while the conversation is up, so the top bar knows when there is anything to show.
 @MainActor
 
-final class JobsModel: ObservableObject {
+final class JobsModel: ObservableObject, FPPublishesChanges {
     private(set) @Published var rows: [JobRow] = []
     /// Settled rows cleared here; 清空 is client-side, as on the web.
     private(set) @Published var cleared: Set<String> = []
@@ -104,7 +104,7 @@ final class JobsModel: ObservableObject {
 /// one can be stopped after a confirmation.
 struct JobsSheet: View {
     let sessionId: String
-    let jobs: JobsModel
+    @ObservedObject let jobs: JobsModel
     @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var stopping: JobRow?
@@ -222,7 +222,7 @@ struct JobRowLabel: View {
 /// its end until the user scrolls away.
 struct JobOutputView: View {
     let sessionId: String
-    let jobs: JobsModel
+    @ObservedObject let jobs: JobsModel
     let job: JobRow
     @EnvironmentObject private var app: AppModel
     @State private var text = ""

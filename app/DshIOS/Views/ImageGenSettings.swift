@@ -473,7 +473,7 @@ extension ImageGenChannel {
 /// changes to be saved first, as the plugin does.
 @MainActor
 
-final class ImageGenDraft: ObservableObject {
+final class ImageGenDraft: ObservableObject, FPPublishesChanges {
     struct Note: Equatable {
         let text: String
         let error: Bool
@@ -980,7 +980,7 @@ struct ImageGenProviderPage: View {
 /// it expects, Gemini's protocol, Seedream's output, OpenAI's size table, and an
 /// OpenAI-compatible channel's name, models, edit request, quality and extra fields.
 struct ImageGenProviderOptionsPage: View {
-    @Bindable var draft: ImageGenDraft
+    @ObservedObject var draft: ImageGenDraft
     @EnvironmentObject private var app: AppModel
 
     private var mirror: SettingsMirror { app.settings }

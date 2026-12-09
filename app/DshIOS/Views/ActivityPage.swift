@@ -425,7 +425,7 @@ struct ActivityPage: View {
 /// listed stays a moment, marked ended, then fades out, so a row does not vanish under the finger.
 @MainActor
 
-final class ShownJobs: ObservableObject {
+final class ShownJobs: ObservableObject, FPPublishesChanges {
     struct Item: Identifiable, Hashable {
         let job: JobRow
         /// It has ended since it was listed.

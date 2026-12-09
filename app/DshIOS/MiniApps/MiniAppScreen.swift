@@ -315,7 +315,7 @@ struct MiniAppPinToggle: View {
 
 /// What the page reported, and a way to reload it.
 @MainActor 
-final class MiniAppPage: ObservableObject {
+final class MiniAppPage: ObservableObject, FPPublishesChanges {
     /// The latest error, shown until dismissed; nil once the user closes the banner.
     @Published var error: String?
     /// The page has loaded (the launch screen goes).

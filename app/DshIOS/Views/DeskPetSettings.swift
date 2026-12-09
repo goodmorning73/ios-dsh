@@ -255,7 +255,7 @@ struct DeskPetWorkshopPage: View {
 /// (workshop works) or straight in the gallery (a picture). Shared by both pages.
 @MainActor
 
-final class DeskPetImports: ObservableObject {
+final class DeskPetImports: ObservableObject, FPPublishesChanges {
     private(set) @Published var busy = false
     @Published var preview: DeskPetLibrary.ImportPreview?
     fileprivate var app: AppModel?
@@ -297,7 +297,7 @@ final class DeskPetImports: ObservableObject {
 }
 
 private struct DeskPetImportsModifier: ViewModifier {
-    @Bindable var imports: DeskPetImports
+    @ObservedObject var imports: DeskPetImports
     @Binding var choosingFile: Bool
     @EnvironmentObject private var app: AppModel
 

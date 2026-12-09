@@ -6,7 +6,7 @@ import SwiftUI
 /// how far it has got instead of spinning.
 @MainActor
 
-final class StorageUsage: ObservableObject {
+final class StorageUsage: ObservableObject, FPPublishesChanges {
     private(set) @Published var tally = StorageFootprint.Tally()
     private(set) @Published var deviceTotal: Int64 = 0
     private(set) @Published var deviceFree: Int64 = 0

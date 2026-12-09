@@ -109,7 +109,7 @@ struct PhoneControlView: View {
 }
 
 @MainActor 
-final class PhoneControlService: ObservableObject {
+final class PhoneControlService: ObservableObject, FPPublishesChanges {
     enum State: Equatable {
         case checking, notInstalled, stopped, running
 

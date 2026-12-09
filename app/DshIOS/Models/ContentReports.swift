@@ -7,7 +7,7 @@ import UIKit
 /// receipt stays on this device for 我的举报, as a plugin report's does (`PluginReports`).
 @MainActor
 
-final class ContentReports: ObservableObject {
+final class ContentReports: ObservableObject, FPPublishesChanges {
     static let shared = ContentReports()
 
     /// Where the reported content was.

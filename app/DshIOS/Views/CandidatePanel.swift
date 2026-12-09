@@ -14,8 +14,8 @@ enum Candidate {
 /// The keyboard leaves little room, so it holds a few two-line results and hands
 /// the rest to 「全部」; deleting the trigger character leaves it.
 struct CandidatePanel: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     let hit: TriggerHit
     let pick: (Candidate) -> Void
     let showAll: () -> Void
@@ -232,8 +232,8 @@ struct CandidateRowView: View {
 /// Every candidate with a search field: the panel's 「全部」 and the ＋ tray's
 /// 指令 and 引用 pages. A folder's chevron searches inside it.
 struct CandidateList: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     let trigger: Character
     /// The commands that only open a draft are listed when nothing precedes them.
     var leading = true
@@ -317,8 +317,8 @@ extension TriggerHit: Identifiable {
 
 /// The panel's 「全部」 as a sheet.
 struct CandidateSheet: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     let hit: TriggerHit
     let pick: (Candidate) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -335,7 +335,7 @@ struct CandidateSheet: View {
 /// Attachments waiting in the composer (C-106): image thumbnails and file cards
 /// with their upload state; a failed card retries on tap, ✕ removes.
 struct AttachmentRail: View {
-    let composer: ComposerModel
+    @ObservedObject let composer: ComposerModel
 
     var body: some View {
         if !composer.attachments.isEmpty {

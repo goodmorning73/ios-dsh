@@ -319,7 +319,7 @@ enum ImageGenProbe: Equatable {
 /// The plugin's routes, and the subscription sign-ins in flight.
 @MainActor
 
-final class ImageGenModel: ObservableObject {
+final class ImageGenModel: ObservableObject, FPPublishesChanges {
     static let namespace = "image-gen"
     static let routes = "plugins/dsh-image-gen"
 

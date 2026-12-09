@@ -9,7 +9,7 @@ import WebKit
 /// everything goes at once; the agent's next operation brings it back.
 @MainActor
 
-final class BrowserPresence: ObservableObject {
+final class BrowserPresence: ObservableObject, FPPublishesChanges {
     enum Action: String {
         case open, read, click, type, select, scroll, back, forward, reload, evaluate, screenshot
     }

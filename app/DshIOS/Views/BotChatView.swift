@@ -570,7 +570,7 @@ struct BotChatMenu: View {
     @EnvironmentObject private var app: AppModel
     @State private var choosingModel = false
     let target: BotComposer
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     /// The conversation's tools, for a chat that has them.
     var tools: BotChatTools?
 

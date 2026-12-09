@@ -172,7 +172,7 @@ struct KnownTeam: Codable, Equatable {
 /// The app pins the plugin's version (`PluginPins`): these endpoints carry no version.
 @MainActor
 
-final class BotModel: ObservableObject {
+final class BotModel: ObservableObject, FPPublishesChanges {
     static let package = "ds-bot"
     /// The open-source project behind the Bot feature, linked where it is credited.
     static let projectURL = URL(string: "https://github.com/Fei2411/DS-Bot")!

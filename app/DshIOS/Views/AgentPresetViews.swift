@@ -4,7 +4,7 @@ import SwiftUI
 /// for shipped presets: a preset that publishes no name is one of these.
 @MainActor
 
-final class AgentPresetCatalog: ObservableObject {
+final class AgentPresetCatalog: ObservableObject, FPPublishesChanges {
     struct Option: Identifiable, Hashable {
         let id: String
         let name: String
@@ -72,7 +72,7 @@ extension AppModel {
 /// session; once the conversation starts the Host locks it.
 struct AgentPresetChip: View {
     let sessionId: String
-    let catalog: AgentPresetCatalog
+    @ObservedObject let catalog: AgentPresetCatalog
     @EnvironmentObject private var app: AppModel
     @State private var current: String?
     @State private var choosing = false

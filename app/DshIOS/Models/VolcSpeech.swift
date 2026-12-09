@@ -11,7 +11,7 @@ import Security
 /// app sends the account's runtime key.
 @MainActor
 
-final class VolcSpeech: ObservableObject {
+final class VolcSpeech: ObservableObject, FPPublishesChanges {
     static let shared = VolcSpeech()
 
     /// How the app reaches Volcengine.

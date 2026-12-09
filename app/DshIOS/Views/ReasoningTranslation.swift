@@ -7,7 +7,7 @@ import SwiftUI
 /// reuses it; the summary row and the session stay in the original language.
 @MainActor
 
-final class ReasoningTranslation: ObservableObject {
+final class ReasoningTranslation: ObservableObject, FPPublishesChanges {
     /// The accepted service and language with the request limit; nil while the plugin is off.
     private(set) @Published var setup: (provider: String, targetLanguage: String, maxTextChars: Int)?
     /// The reasoning with every translated fragment in place, the rest as written.
@@ -154,7 +154,7 @@ final class ReasoningTranslation: ObservableObject {
 /// Above the reasoning while the plugin is on: switch between translation and original,
 /// the request under way, and a failure with 重试. Failed shows the original.
 struct ReasoningTranslationBar: View {
-    let translation: ReasoningTranslation
+    @ObservedObject let translation: ReasoningTranslation
     @Binding var original: Bool
 
     var body: some View {

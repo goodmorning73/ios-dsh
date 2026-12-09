@@ -31,7 +31,7 @@ struct RemoteLoginCode: Hashable {
 /// brings a new `AppModel`) leaves the account, its connection and the open sessions as they are.
 @MainActor
 
-final class RemoteStore: ObservableObject {
+final class RemoteStore: ObservableObject, FPPublishesChanges {
     static let shared = RemoteStore()
 
     /// A remote session in the shell's one selection: `remote:<id>` beside the engine's own ids.

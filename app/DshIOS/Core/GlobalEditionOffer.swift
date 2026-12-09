@@ -7,7 +7,7 @@ import StoreKit
 /// when the app opens (`GlobalEditionSheet`). The place is the App Store's (`Storefront`), the one
 /// the user downloads from, not the device's region; unknown, nothing is shown.
 @MainActor 
-final class GlobalEditionOffer: ObservableObject {
+final class GlobalEditionOffer: ObservableObject, FPPublishesChanges {
     static let shared = GlobalEditionOffer()
 
     /// The page when the app opens is off for now; `-dshOpen globaledition` still shows it. Turned on,

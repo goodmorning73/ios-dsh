@@ -178,7 +178,7 @@ final class CallBubbleWindow: NSObject {
 /// buttons, with a card above them when something needs the user. At the top, small, the AI label.
 struct CallScreen: View {
     @EnvironmentObject private var app: AppModel
-    let call: VoiceCall
+    @ObservedObject let call: VoiceCall
     @State private var settingsOpen = false
 
     var body: some View {
@@ -346,7 +346,7 @@ enum CallDuration {
 /// picture (the user's photo, or the app's 大肥鱼) holds still, as bouncing a photo looks wrong.
 struct CallAvatar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let call: VoiceCall
+    @ObservedObject let call: VoiceCall
     let size: CGFloat
     @State private var dial = CallDial()
 
@@ -737,7 +737,7 @@ extension View {
 /// 「AI」 badge on the face says who is on the line, as the call's Dynamic Island does. A tap
 /// brings the call back.
 struct CallBubble: View {
-    let call: VoiceCall
+    @ObservedObject let call: VoiceCall
 
     var body: some View {
         let speaking = call.phase == .speaking

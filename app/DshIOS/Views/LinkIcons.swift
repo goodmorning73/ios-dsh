@@ -6,7 +6,7 @@ import UIKit
 /// once per host while the app runs; a local address is never asked.
 @MainActor
 
-final class LinkIcons: ObservableObject {
+final class LinkIcons: ObservableObject, FPPublishesChanges {
     static let shared = LinkIcons()
 
     /// Tiles drawn, by host.

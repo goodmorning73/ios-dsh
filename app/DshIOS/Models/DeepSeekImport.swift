@@ -7,7 +7,7 @@ import Combine
 /// Its browser half (the button and dialog of the web version) is not.
 @MainActor
 
-final class DeepSeekImport: ObservableObject {
+final class DeepSeekImport: ObservableObject, FPPublishesChanges {
     static let bundle = "@deepseek-ai/dsh-deepseek-chat-import"
     private static let route = "api/deepseek-chat-import/archive"
 

@@ -112,7 +112,7 @@ struct MiniApp: Identifiable, Hashable {
 /// The apps in `~/apps`, newest first by when each was made. Opening or changing one doesn't move
 /// it: the grid keeps its order, as a home screen does.
 @MainActor 
-final class MiniAppStore: ObservableObject {
+final class MiniAppStore: ObservableObject, FPPublishesChanges {
     static let shared = MiniAppStore()
 
     /// Where the agent writes them.

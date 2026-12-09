@@ -15,7 +15,7 @@ import Combine
 /// (BackgroundWork.swift, ActivityPage.swift). What it prints goes to `.background.log` in the
 /// app's folder, where the agent that wrote it reads it.
 @MainActor 
-final class MiniAppBackground: ObservableObject {
+final class MiniAppBackground: ObservableObject, FPPublishesChanges {
     static let shared = MiniAppBackground()
 
     struct Entry: Codable, Equatable {

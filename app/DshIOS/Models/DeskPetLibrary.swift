@@ -24,7 +24,7 @@ struct StoredDeskPet: Codable, Identifiable, Equatable, Sendable {
 
 @MainActor
 
-final class DeskPetLibrary: ObservableObject {
+final class DeskPetLibrary: ObservableObject, FPPublishesChanges {
     static let shared = DeskPetLibrary()
     private nonisolated static let maxBytes = 16 << 20
     private(set) @Published var pets: [StoredDeskPet] = []

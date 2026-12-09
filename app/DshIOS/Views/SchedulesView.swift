@@ -5,7 +5,7 @@ import WebKit
 /// inactive, by target time), shared by the list and the detail it pushes.
 @MainActor
 
-final class ScheduleCatalog: ObservableObject {
+final class ScheduleCatalog: ObservableObject, FPPublishesChanges {
     enum Status { case loading, ready, error }
 
     private(set) @Published var records: [JSON] = []

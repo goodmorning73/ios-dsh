@@ -14,7 +14,7 @@ import SwiftUI
 /// it here. Music they put on in the Music app themselves is not this app's to show. It needs no
 /// running app (the Music app plays it), so it is not counted to `BackgroundWork`.
 @MainActor 
-final class NowPlaying: ObservableObject {
+final class NowPlaying: ObservableObject, FPPublishesChanges {
     static let shared = NowPlaying()
     /// Posted (from any thread) when Fish Pocket started the Music app playing.
     nonisolated static let started = Notification.Name("DshMusicStarted")

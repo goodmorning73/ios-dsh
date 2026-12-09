@@ -6,7 +6,7 @@ import SwiftUI
 /// device, never sent to the Bot (ds-bot's window keeps its reactions the same way).
 @MainActor
 
-final class BotReactions: ObservableObject {
+final class BotReactions: ObservableObject, FPPublishesChanges {
     static let shared = BotReactions()
     static let choices = ["👍", "❤️", "😂", "🎉", "🤔", "👀"]
     private static let storeKey = "bot.reactions"
@@ -158,7 +158,7 @@ extension SessionModel {
 /// that chat is the one on screen.
 @MainActor
 
-final class BotAutoRead: ObservableObject {
+final class BotAutoRead: ObservableObject, FPPublishesChanges {
     static let shared = BotAutoRead()
     /// The sessions whose replies are read.
     private(set) @Published var sessions: Set<String> = []

@@ -446,7 +446,7 @@ extension BrowserPage: WKNavigationDelegate, WKUIDelegate {
 
 /// A conversation's browser in the workbench or full screen: the tab in front, its bar, and the tabs.
 struct WorkbenchBrowser: View {
-    let model: BrowserModel
+    @ObservedObject let model: BrowserModel
     @EnvironmentObject private var app: AppModel
 
     var body: some View {
@@ -478,7 +478,7 @@ struct WorkbenchBrowser: View {
 /// One tab on screen: its page (or where to start), and the bar under it.
 private struct BrowserPageView: View {
     let model: BrowserModel
-    @Bindable var page: BrowserPage
+    @ObservedObject var page: BrowserPage
     @Environment(\.browserPreviewRoom) private var previewRoom
     @FocusState private var editing: Bool
     @State private var confirmingClear = false
@@ -849,7 +849,7 @@ private struct TabCount: View {
 
 /// The browser opened from the chat (full screen, or as a sheet for a link in a reply): the page alone, without the workbench's other tabs.
 struct FullScreenBrowser: View {
-    let model: BrowserModel
+    @ObservedObject let model: BrowserModel
     /// A group chat's: a row over the page switches between its members' browsers and its own.
     var roomId: String?
     let close: () -> Void

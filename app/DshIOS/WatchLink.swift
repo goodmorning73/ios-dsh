@@ -12,6 +12,8 @@ import WatchConnectivity
 /// one whenever it next wakes; every command is also answered with it.
 @MainActor
 final class WatchLink: NSObject {
+    let fpTokens = FPObserverTokens()
+    var fpObserving = false
     static let shared = WatchLink()
 
     /// The watch lists this many sessions.
@@ -66,10 +68,11 @@ final class WatchLink: NSObject {
     /// Re-derive on every change of what the snapshot reads (sessions, approvals, projections, balance).
     private func observe(_ token: Int) {
         guard let app, token == tracking else { return }
-        let next = withObservationTracking { Self.snapshot(of: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe(token) }
-        }
+        let next = Self.snapshot(of: app)
         apply(next)
+        guard !fpObserving else { return }
+        fpObserving = true
+        fpObserve(app, fpTokens) { [weak self] in self?.observe(self?.tracking ?? -1) }
     }
 
     /// Something outside the model changed (a completion, the scene phase, the link to the watch).

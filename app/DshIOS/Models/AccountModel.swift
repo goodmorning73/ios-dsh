@@ -34,7 +34,7 @@ struct AccountNotification: Identifiable, Hashable {
 /// in a browser this app cannot read.
 @MainActor
 
-final class AccountModel: ObservableObject {
+final class AccountModel: ObservableObject, FPPublishesChanges {
     /// The engine build this client speaks for; account methods require it in `client`.
     static let clientVersion = "0.2.2-rc.5"
 

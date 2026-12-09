@@ -31,7 +31,7 @@ final class EngineCatalogs {
     /// One value and the revision (`app.revision(…)`) it was read at; callers at the same revision
     /// share a read that is out.
     @MainActor
-    final class Slot: ObservableObject {
+    final class Slot: ObservableObject, FPPublishesChanges {
         private @Published var held: (revision: Int, value: JSON)?
         private @Published var reading: (revision: Int, token: Int, task: Task<JSON?, Never>)?
         private @Published var reads = 0
@@ -101,7 +101,7 @@ extension AppModel {
 /// doubt and is shown at once (`adoptDefault`).
 @MainActor
 
-final class ModelCatalog: ObservableObject {
+final class ModelCatalog: ObservableObject, FPPublishesChanges {
     typealias Selection = (provider: String, model: String, effort: String?)
 
     static let shared = ModelCatalog()
@@ -244,7 +244,7 @@ final class ModelCatalog: ObservableObject {
 /// follows its engine event.
 @MainActor
 
-final class ComposerContext: ObservableObject {
+final class ComposerContext: ObservableObject, FPPublishesChanges {
     private(set) @Published var commands: [CommandDescriptor] = []
     /// The `/` catalog has been read for this conversation: it is read when first wanted.
     private(set) @Published var commandsLoaded = false

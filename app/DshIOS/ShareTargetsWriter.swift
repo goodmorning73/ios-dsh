@@ -7,6 +7,8 @@ import SwiftUI
 /// While the team is still loading nothing is written, so the last list stays.
 @MainActor
 final class ShareTargetsWriter {
+    let fpTokens = FPObserverTokens()
+    var fpObserving = false
     static let shared = ShareTargetsWriter()
 
     private static let debounce = Duration.seconds(1)
@@ -28,9 +30,10 @@ final class ShareTargetsWriter {
 
     private func observe() {
         guard let app else { return }
-        let listed = withObservationTracking { Self.listed(in: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
-        }
+        let listed = Self.listed(in: app)
+        guard !fpObserving else { return }
+        fpObserving = true
+        fpObserve(app, fpTokens) { [weak self] in self?.observe() }
         guard let listed else { return }
         pendingWrite?.cancel()
         pendingWrite = Task { [weak self] in

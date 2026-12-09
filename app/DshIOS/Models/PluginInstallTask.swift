@@ -64,7 +64,7 @@ struct InstallFailure: Equatable {
 /// and `unknown` (the Host has no such request).
 @MainActor
 
-final class PluginInstallTask: ObservableObject {
+final class PluginInstallTask: ObservableObject, FPPublishesChanges {
     enum Phase: Equatable { case idle, checking, starting, running, cancelling, applying, unconfirmed, unknown, done, failed }
 
     static let npmmirror = "https://registry.npmmirror.com/"

@@ -5,7 +5,7 @@ import SwiftUI
 /// opens in a sheet. With the keyboard up the timeline has little room left: only a
 /// waiting approval keeps its place. Queued messages show in the conversation (`QueuedMessages`).
 struct ComposerStatusBar: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     var keyboardUp = false
     /// 「等你允许」 / 「等你回答」: an interaction swiped away, still unanswered.
     var waiting: String?
@@ -199,7 +199,7 @@ private struct TodoProgress {
 /// section comes and goes on its own, so the sheet closes itself once the last one
 /// leaves rather than standing there empty.
 struct ComposerStatusSheet: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     var waiting: String?
     var reveal: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
@@ -396,7 +396,7 @@ private struct GoalSection: View {
 /// waits for the step to end; a queued one (sent with 「排队发送」) can still be steered from
 /// its long-press menu. One operation at a time.
 struct QueuedMessages: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     @State private var busy: String?
 
     private var composer: ComposerModel { model.composer }

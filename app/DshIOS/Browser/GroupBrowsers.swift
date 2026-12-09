@@ -204,7 +204,7 @@ enum GroupBrowsers {
 /// Kept across launches: once known, a member renamed later is still known.
 @MainActor
 
-final class GroupSessionOwners: ObservableObject {
+final class GroupSessionOwners: ObservableObject, FPPublishesChanges {
     static let shared = GroupSessionOwners()
 
     private(set) @Published var bots: [String: String]
@@ -247,7 +247,7 @@ final class GroupSessionOwners: ObservableObject {
 /// which changes as the group moves on to a new part.
 @MainActor
 
-final class GroupPreviews: ObservableObject {
+final class GroupPreviews: ObservableObject, FPPublishesChanges {
     static let shared = GroupPreviews()
 
     /// Read by `isShown`, so a view follows a change made elsewhere.

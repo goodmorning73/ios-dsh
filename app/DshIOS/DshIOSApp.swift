@@ -57,7 +57,7 @@ struct LinkRequest: Equatable {
 /// A link from an App Intent, which has no window of its own: the first window to see it takes it.
 @MainActor
 
-final class LinkInbox: ObservableObject {
+final class LinkInbox: ObservableObject, FPPublishesChanges {
     static let shared = LinkInbox()
     @Published var request: LinkRequest?
 }
@@ -74,7 +74,7 @@ struct SessionWindow: Codable, Hashable {
 /// Each engine generation (a new listening URL after a restart) gets a fresh one.
 @MainActor
 
-final class EngineConnection: ObservableObject {
+final class EngineConnection: ObservableObject, FPPublishesChanges {
     static let shared = EngineConnection()
 
     private(set) @Published var app: AppModel?

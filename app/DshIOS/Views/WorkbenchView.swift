@@ -26,7 +26,7 @@ enum WorkbenchTab: String, CaseIterable, Identifiable {
 /// The session's tools in one place: terminal, files, a browser, the changes this
 /// session made, and context / usage. A sheet on a phone, a side column on iPad.
 struct WorkbenchView: View {
-    let model: SessionModel
+    @ObservedObject let model: SessionModel
     /// Kept by the conversation, which can also ask for a tab while this is open.
     @Binding var tab: WorkbenchTab
     /// Beside the conversation, so inside its navigation stack: the pages here push on that

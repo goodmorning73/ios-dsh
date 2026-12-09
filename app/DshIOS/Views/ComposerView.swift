@@ -7,8 +7,8 @@ import UniformTypeIdentifiers
 /// A tap opens the model list (`ModelSearchSheet`); a model's levels open right under it there,
 /// so a model and its level are picked in one go, as in the old menu.
 struct ModelPicker: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     @EnvironmentObject private var app: AppModel
     @State private var choosing = false
 
@@ -68,8 +68,8 @@ struct Badge1017: View {
 
 /// The model list as a sheet.
 struct ModelSearchSheet: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -85,8 +85,8 @@ struct ModelSearchSheet: View {
 /// modes). The main button is send / queue or steer (long press: the other) /
 /// stop. Typing `/` or `@` opens the candidate panel above it.
 struct ComposerView: View {
-    let model: SessionModel
-    let context: ComposerContext
+    @ObservedObject let model: SessionModel
+    @ObservedObject let context: ComposerContext
     /// Text the shell put here (创建你的插件…): added to the draft, not sent.
     var pendingDraft: String?
     var consumeDraft: () -> Void = {}
@@ -909,7 +909,7 @@ private func composerDraftBinding(_ composer: ComposerModel) -> Binding<String> 
 
 /// The draft on a page of its own, for text too long for the input.
 private struct DraftEditor: View {
-    @Bindable var composer: ComposerModel
+    @ObservedObject var composer: ComposerModel
     let send: () -> Void
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss

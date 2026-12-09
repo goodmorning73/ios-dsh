@@ -6,7 +6,7 @@ import SwiftUI
 /// an inherited one is its placeholder, so grey means default.
 @MainActor
 
-final class StagedForm: ObservableObject {
+final class StagedForm: ObservableObject, FPPublishesChanges {
     enum Kind { case number((Double) -> Bool), text }
 
     struct Spec {

@@ -22,7 +22,7 @@ protocol SpeechTranscriber: AnyObject {
 /// Hold-to-talk in the composer: hold the bar to speak, let go to send, move up to cancel.
 @MainActor
 
-final class VoiceInput: ObservableObject {
+final class VoiceInput: ObservableObject, FPPublishesChanges {
     enum Phase: Equatable {
         case idle
         /// The finger is down and the recognizer is listening.

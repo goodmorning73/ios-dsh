@@ -3,7 +3,7 @@ import SwiftUI
 /// One read of a market index: the query, then pages appended to `entries`.
 @MainActor
 
-final class PluginMarketModel: ObservableObject {
+final class PluginMarketModel: ObservableObject, FPPublishesChanges {
     struct Query: Equatable {
         var text = ""
         var category: String?
