@@ -253,8 +253,9 @@ enum MiniAppNative {
             default: throw refused
             }
         case .calendar:
+            // rawValue 3 == iOS17 .fullAccess == iOS16 .authorized（16 目标下不能直接写 .fullAccess）
+            if EKEventStore.authorizationStatus(for: .event) == EKAuthorizationStatus(rawValue: 3) { return }
             switch EKEventStore.authorizationStatus(for: .event) {
-            case .fullAccess: return
             // Add-only, left by an earlier `addEvent`: iOS asks again, to let it read.
             case .notDetermined, .writeOnly: guard await request("calendar") else { throw refused }
             default: throw refused

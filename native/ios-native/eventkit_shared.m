@@ -64,7 +64,9 @@ static void settle(EKAuthorizationStatus status, BOOL writeOnlyIsEnough, NSStrin
                    void (^next)(BOOL granted, NSString *error), BOOL *resolved) {
   *resolved = YES;
   switch (status) {
-    case EKAuthorizationStatusFullAccess:
+    // iOS 17 renamed authorized -> fullAccess; same raw value 3. Written as the
+    // numeric case so this file compiles against a 16.x deployment target too.
+    case (EKAuthorizationStatus)3:
       next(YES, nil);
       return;
     case EKAuthorizationStatusDenied:
@@ -129,10 +131,15 @@ void DshEventKitGrantAccess(EKEntityType type, NSString *deniedMessage,
     }
   };
   dsh_native_on_main(^{
-    if (type == EKEntityTypeReminder) {
-      [DshEventStore() requestFullAccessToRemindersWithCompletion:granted];
+    if (__builtin_available(iOS 17.0, macOS 14.0, *)) {
+      if (type == EKEntityTypeReminder) {
+        [DshEventStore() requestFullAccessToRemindersWithCompletion:granted];
+      } else {
+        [DshEventStore() requestFullAccessToEventsWithCompletion:granted];
+      }
     } else {
-      [DshEventStore() requestFullAccessToEventsWithCompletion:granted];
+      // iOS 16: the single requestAccess API; full access is the only tier there.
+      [DshEventStore() requestAccessToEntityType:type completion:granted];
     }
   });
 }

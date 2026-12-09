@@ -269,8 +269,9 @@ enum CapabilityPermission {
     }
 
     static func ofEventKit(_ status: EKAuthorizationStatus) -> CapabilityPermission {
+        // rawValue 3 == iOS17 .fullAccess == iOS16 .authorized
+        if status == EKAuthorizationStatus(rawValue: 3) { return .allowed }
         switch status {
-        case .fullAccess: return .allowed
         case .denied, .restricted: return .denied
         // iOS 17 起日历权限分「完全」和「仅添加」两档，没有只读档。停在「仅添加」
         // 的话读日程会一直失败，所以这里要说清楚是哪一档，而不是笼统说「已允许」。
