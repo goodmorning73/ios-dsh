@@ -1,0 +1,163 @@
+# iPadOS 16.5 精简版端口专用：真机 arm64 无签名构建，产出可直接用 Sideloadly
+# 侧载签名的 .ipa（DerivedData 里的 .app 打成 Payload zip）。
+# 触发：手动 dispatch。免费公共 macOS runner（macos-26, Xcode 26.6）。
+name: iOS16 port device build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios16-port-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      # cn 版 Release 的 preBuild 检查水印代码来源；本机自用填个标识即可。
+      FISH_POCKET_CONTENT_PRODUCER: DSHIOS-LOCAL-PORT
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+
+      - name: Cache nodejs-mobile
+        id: nodejs-mobile
+        uses: actions/cache@v5
+        with:
+          path: |
+            vendor/nodejs-mobile/ios
+            vendor/nodejs-mobile/rooted
+          key: nodejs-mobile-${{ hashFiles('scripts/fetch-nodejs-mobile.sh') }}
+
+      - name: Fetch nodejs-mobile
+        if: steps.nodejs-mobile.outputs.cache-hit != 'true'
+        run: scripts/fetch-nodejs-mobile.sh
+
+      - name: Cache Python
+        id: python
+        uses: actions/cache@v5
+        with:
+          path: |
+            vendor/python/ios
+            vendor/python/rooted
+          key: python-${{ hashFiles('scripts/fetch-python.sh') }}
+
+      - name: Fetch Python
+        if: steps.python.outputs.cache-hit != 'true'
+        run: scripts/fetch-python.sh
+
+      - name: Check NodeMobile imports
+        run: scripts/check-root-imports.sh
+
+      - name: Cache libgit2
+        id: libgit2
+        uses: actions/cache@v5
+        with:
+          path: |
+            vendor/libgit2/Libgit2.xcframework
+            vendor/libgit2/ios-arm64
+            vendor/libgit2/ios-arm64-simulator
+            vendor/libgit2/macos
+          key: libgit2-164-${{ runner.os }}-${{ hashFiles('scripts/build-libgit2.sh') }}
+
+      - name: Build libgit2
+        if: steps.libgit2.outputs.cache-hit != 'true'
+        run: scripts/build-libgit2.sh
+
+      # 关键差异：不走 fetch-ffmpeg.sh —— 它会命中上游 release 里 minos 17.0 的
+      # 预制品。本端口必须从源码按 build-ffmpeg.sh（已改 16.4 flag）现编。
+      - name: Cache FFmpeg (from source, minos 16.4)
+        id: ffmpeg
+        uses: actions/cache@v5
+        with:
+          path: vendor/ffmpeg/FFmpeg.xcframework
+          key: ffmpeg-src-164-${{ runner.os }}-${{ hashFiles('scripts/build-ffmpeg.sh', 'native/ffmpeg/**') }}
+
+      - name: Build FFmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: scripts/build-ffmpeg.sh
+
+      - name: Assemble engine
+        run: scripts/build-engine.sh
+
+      - name: Generate project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          cd app && xcodegen generate --quiet
+
+      - name: Compile (iOS device, unsigned)
+        working-directory: app
+        run: |
+          set -euo pipefail
+          # 用 Debug 配置绕开 Release 才有的强制项；arm64-only（vendored 均为 arm64）
+          xcodebuild -project DshIOS.xcodeproj -scheme DshIOS \
+            -destination 'generic/platform=iOS' \
+            -configuration Debug \
+            -derivedDataPath build/DerivedData -skipPackagePluginValidation \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          set -euo pipefail
+          APP=$(find app/build/DerivedData/Build/Products -maxdepth 2 -name "*.app" -path "*Debug-iphoneos*" | head -1)
+          test -n "$APP"
+          echo "打包 $APP"
+          mkdir -p Payload && rm -rf Payload/* && cp -R "$APP" Payload/
+          # 体检：主二进制与内嵌框架的 minos，写进日志留档
+          python3 - "$APP" <<'PY' || true
+import struct, sys, os
+def build_versions(path):
+    out=[]
+    with open(path,'rb') as f: d=f.read()
+    if len(d)<4: return out
+    magic=struct.unpack_from('<I',d,0)[0]
+    def one(d,base=0):
+        m=struct.unpack_from('<I',d,base)[0]
+        if m==0xfeedfacf: ncmds=struct.unpack_from('<I',d,base+16)[0]; off=base+32
+        elif m==0xfeedface: ncmds=struct.unpack_from('<I',d,base+12)[0]; off=base+28
+        else: return []
+        res=[]
+        for _ in range(ncmds):
+            cmd,cmdsize=struct.unpack_from('<II',d,off)
+            if cmd==0x32:
+                plat,minv,_sdk=struct.unpack_from('<III',d,off+4)
+                res.append(f"minos={minv>>16}.{(minv>>8)&0xff}.{minv&0xff} plat={plat}")
+            if cmdsize==0: break
+            off+=cmdsize
+        return res
+    if magic in (0xcafebabe,0xfeedfacf,0xfeedface):
+        for r in one(d): out.append((os.path.basename(path),r))
+    return out
+bins=[os.path.join(path,'DshIOS')]
+fw=os.path.join(path,'Frameworks')
+if os.path.isdir(fw):
+    for n in os.listdir(fw):
+        p2=os.path.join(fw,n)
+        if n.endswith('.framework') and os.path.isfile(os.path.join(p2,n[:-9])):
+            bins.append(os.path.join(p2,n[:-9]))
+for b in bins:
+    for r in build_versions(b): print('MINOS', *r)
+PY
+          zip -qry DshIOS-16.4-unsigned.ipa Payload
+          ls -la DshIOS-16.4-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DshIOS-16.4-unsigned-ipa
+          path: DshIOS-16.4-unsigned.ipa
