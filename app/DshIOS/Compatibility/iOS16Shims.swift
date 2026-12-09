@@ -16,6 +16,7 @@
 //   - defaultScrollAnchor / scrollBounceBehavior / contentMargins：iOS 16 无对应能力，
 //     降级为原样返回。聊天滚动位置依赖 app 内既有的 ScrollViewReader 逻辑兜底。
 //   - ContentUnavailableView：按 iOS 17 视觉重画（SF Symbol + 标题 + 描述），布局略有差异。
+import AVFoundation
 import SwiftUI
 
 // MARK: - onChange(of:initial:_:)（iOS 17 双参数闭包）
@@ -177,9 +178,19 @@ public struct FPScrollAnchor {
 public struct FPSymbolEffect {
     public static let replace = FPSymbolEffect()
     public static let bounce = FPSymbolEffect()
+    public static let pulse = FPSymbolEffect()
+    public static let wiggle = FPSymbolEffect()
+    public static let spin = FPSymbolEffect()
+    public static let squish = FPSymbolEffect()
+    public static let flash = FPSymbolEffect()
+    public static let rotate = FPSymbolEffect()
     public static var variableColor: FPSymbolEffect { FPSymbolEffect() }
-    public static let iterative = FPSymbolEffect()
-    public static let dimInactiveLayers = FPSymbolEffect()
+    public var iterative: FPSymbolEffect { self }
+    public var dimInactiveLayers: FPSymbolEffect { self }
+    public var byLayer: FPSymbolEffect { self }
+    public var scale: FPSymbolEffect { self }
+    public static func variableColor(repeatCount: Int) -> FPSymbolEffect { FPSymbolEffect() }
+    public static func bounce(repeatCount: Int) -> FPSymbolEffect { FPSymbolEffect() }
 }
 public struct FPSymbolEffectOptions: OptionSet {
     public let rawValue: Int
@@ -199,3 +210,56 @@ public struct FPMatchesTextDigitCount: RawRepresentable {
 }
 
 // MARK: - UnitPoint 便捷：`.defaultScrollAnchor(.bottom)` 等直接吃系统 UnitPoint，无需占位。
+
+// MARK: - phaseAnimator（iOS 17）：16 上应用第一个 phase 后直通，不做循环动画。
+extension View {
+    func phaseAnimator<Phases: Sequence, Content: View>(
+        _ phases: Phases,
+        trigger: some Equatable,
+        content: @escaping (inout Content, Phases.Element) -> Content,
+        animation: @escaping (Phases.Element) -> Animation?
+    ) -> some View where Phases.Element: Equatable, Self == Content {
+        guard let first = phases.first else { return AnyView(self) }
+        var box = self
+        return AnyView(content(&box, first))
+    }
+
+    func phaseAnimator<Phases: Sequence, Content: View>(
+        _ phases: Phases,
+        content: @escaping (inout Content, Phases.Element) -> Content,
+        animation: @escaping (Phases.Element) -> Animation?
+    ) -> some View where Phases.Element: Equatable, Self == Content {
+        guard let first = phases.first else { return AnyView(self) }
+        var box = self
+        return AnyView(content(&box, first))
+    }
+}
+
+// MARK: - 麦克风授权（AVAudioApplication 是 iOS 17；16 用 AVCaptureDevice 等价面）
+enum FPMicPermission {
+    enum Status: Equatable { case granted, denied, undetermined }
+
+    static var recordPermission: Status {
+        if #available(iOS 17.0, *) {
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted: return .granted
+            case .denied: return .denied
+            @unknown default: return .undetermined
+            }
+        } else {
+            switch AVCaptureDevice.authorizationStatus(for: .audio) {
+            case .authorized: return .granted
+            case .denied, .restricted: return .denied
+            default: return .undetermined
+            }
+        }
+    }
+
+    static func requestRecordPermission() async -> Bool {
+        if #available(iOS 17.0, *) {
+            return await AVAudioApplication.requestRecordPermission()
+        } else {
+            return await AVCaptureDevice.requestAccess(for: .audio)
+        }
+    }
+}

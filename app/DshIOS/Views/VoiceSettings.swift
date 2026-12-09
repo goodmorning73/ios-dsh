@@ -598,14 +598,14 @@ enum MicrophoneAccess {
     enum State { case granted, denied, undecided }
 
     static var state: State {
-        switch AVAudioApplication.shared.recordPermission {
+        switch FPMicPermission.recordPermission {
         case .granted: .granted
         case .denied: .denied
-        default: .undecided
+        case .undetermined: .undecided
         }
     }
 
     static func request() async -> Bool {
-        await AVAudioApplication.requestRecordPermission()
+        await FPMicPermission.requestRecordPermission()
     }
 }

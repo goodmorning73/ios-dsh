@@ -62,7 +62,7 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
         case .location: [.denied, .restricted].contains(CLLocationManager().authorizationStatus)
         case .calendar: [.denied, .restricted].contains(EKEventStore.authorizationStatus(for: .event))
         case .camera: [.denied, .restricted].contains(AVCaptureDevice.authorizationStatus(for: .video))
-        case .microphone: AVAudioApplication.shared.recordPermission == .denied
+        case .microphone: FPMicPermission.recordPermission == .denied
         case .photos: [.denied, .restricted].contains(PHPhotoLibrary.authorizationStatus(for: .addOnly))
         case .music: [.denied, .restricted].contains(MPMediaLibrary.authorizationStatus())
         case .background: false
@@ -267,9 +267,9 @@ enum MiniAppNative {
             default: throw refused
             }
         case .microphone:
-            switch AVAudioApplication.shared.recordPermission {
+            switch FPMicPermission.recordPermission {
             case .granted: return
-            case .undetermined: guard await AVAudioApplication.requestRecordPermission() else { throw refused }
+            case .undetermined: guard await FPMicPermission.requestRecordPermission() else { throw refused }
             default: throw refused
             }
         case .photos:
