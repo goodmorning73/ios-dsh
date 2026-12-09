@@ -1,6 +1,6 @@
 import Foundation
 import JavaScriptCore
-import Observation
+import Combine
 
 /// Mini Apps' background scripts. A web view's scripts stop the moment Fish Pocket leaves the
 /// screen, even while the app is kept running, so an app that has work to do with its page closed
@@ -14,8 +14,8 @@ import Observation
 /// Each running one keeps the app alive off screen and is listed on the 活动 tab
 /// (BackgroundWork.swift, ActivityPage.swift). What it prints goes to `.background.log` in the
 /// app's folder, where the agent that wrote it reads it.
-@MainActor @Observable
-final class MiniAppBackground {
+@MainActor 
+final class MiniAppBackground: ObservableObject {
     static let shared = MiniAppBackground()
 
     struct Entry: Codable, Equatable {
@@ -24,16 +24,16 @@ final class MiniAppBackground {
     }
 
     /// The apps whose script the user let run, by id: kept across launches.
-    private(set) var entries: [String: Entry]
+    private(set) @Published var entries: [String: Entry]
     /// Those running now. One in `entries` but not here failed to load: listed with its error, it
     /// does not keep the app alive.
-    private(set) var active: Set<String> = []
+    private(set) @Published var active: Set<String> = []
     /// Each one's last error, as `background.status` and the 活动 tab say it.
-    private(set) var errors: [String: String] = [:]
+    private(set) @Published var errors: [String: String] = [:]
 
-    @ObservationIgnored private var runners: [String: MiniAppBackgroundRunner] = [:]
-    @ObservationIgnored private static let file = EnginePaths.data.appending(path: "mini-app-background.json")
-    @ObservationIgnored private var resumed = false
+    private var runners: [String: MiniAppBackgroundRunner] = [:]
+    private static let file = EnginePaths.data.appending(path: "mini-app-background.json")
+    private var resumed = false
 
     private init() {
         entries = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) } ?? [:]

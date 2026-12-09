@@ -3,7 +3,7 @@ import SwiftUI
 /// 设置 → 导出 Bot: pick Bots, then share or save the file `DataExport` writes. Every Bot is
 /// picked to start with.
 struct DataExportPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var exporter: DataExport?
     @State private var bots: Set<String> = []
     @State private var picked = false

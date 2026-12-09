@@ -8,54 +8,54 @@ import WebKit
 /// it and take over. That is why a page belongs to its conversation's `BrowserModel` rather than to a view: the
 /// agent can open one before the user ever looks at the workbench.
 @MainActor
-@Observable
-final class BrowserPage: NSObject {
-    var address = ""
+
+final class BrowserPage: NSObject, ObservableObject {
+    @Published var address = ""
     /// The refused address's reason, shown under the bar.
-    var addressError: String?
-    private(set) var started = false
-    private(set) var canGoBack = false
-    private(set) var canGoForward = false
-    private(set) var loading = false
-    private(set) var failure: String?
+    @Published var addressError: String?
+    private(set) @Published var started = false
+    private(set) @Published var canGoBack = false
+    private(set) @Published var canGoForward = false
+    private(set) @Published var loading = false
+    private(set) @Published var failure: String?
     /// The last address this page went to.
-    private(set) var lastURL: String?
+    private(set) @Published var lastURL: String?
     /// The page's own title, once it has one.
-    private(set) var title: String?
+    private(set) @Published var title: String?
     /// What is on screen now, for the bar's menu.
-    private(set) var page: URL?
+    private(set) @Published var page: URL?
     /// The page on screen came as the site's desktop version, as WebKit settled it.
-    private(set) var desktop = false
+    private(set) @Published var desktop = false
     /// The agent is in the middle of an operation on this page.
-    private(set) var agentBusy = false
+    private(set) @Published var agentBusy = false
     /// A passing word under the page, such as a finished download.
-    private(set) var notice: String?
+    private(set) @Published var notice: String?
 
     /// The browser this page is a tab of: its kept scripts run here too, and its downloads are
     /// listed there and go to the working directory of its conversation.
-    @ObservationIgnored weak var browser: BrowserModel?
+    weak var browser: BrowserModel?
     /// What the pages wrote to the console, and the requests their scripts made (`logs`).
-    @ObservationIgnored var consoleLog: [[String: Any]] = []
-    @ObservationIgnored var networkLog: [[String: Any]] = []
-    @ObservationIgnored var logSeq = 0
-    @ObservationIgnored var cachedUserAgent: String?
+    var consoleLog: [[String: Any]] = []
+    var networkLog: [[String: Any]] = []
+    var logSeq = 0
+    var cachedUserAgent: String?
     /// This page's downloads still coming, by their place in the browser's list.
-    @ObservationIgnored var downloadTasks: [ObjectIdentifier: Int] = [:]
-    @ObservationIgnored private var noticeTimer: Task<Void, Never>?
+    var downloadTasks: [ObjectIdentifier: Int] = [:]
+    private var noticeTimer: Task<Void, Never>?
 
-    @ObservationIgnored let webView: WKWebView
-    @ObservationIgnored let origin: URL
-    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
+    let webView: WKWebView
+    let origin: URL
+    private var observations: [NSKeyValueObservation] = []
     /// `window.fishpocket` for a Mini App the agent opens here: its data only, on a copy.
-    @ObservationIgnored private let miniApps = MiniAppBridge(.preview)
+    private let miniApps = MiniAppBridge(.preview)
     /// Why the last load failed, as WebKit said it, for the agent; `failure` is the user's sentence.
-    @ObservationIgnored private(set) var loadFailure: NSError?
+    private(set) var loadFailure: NSError?
     /// The agent's operations, one after another: two at once would read a page the other is changing.
-    @ObservationIgnored private var tail: Task<Void, Never>?
+    private var tail: Task<Void, Never>?
     /// The agent at work on this page, drawn over it in the workbench.
-    @ObservationIgnored let presence = BrowserPresence()
+    let presence = BrowserPresence()
     /// The address or title changed: the tab set is kept again.
-    @ObservationIgnored var changed: (() -> Void)?
+    var changed: (() -> Void)?
 
     /// Every tab of every conversation's browser shares one store of its own, kept across launches, so a site
     /// signed in to once stays signed in, for the user and for the agent. It is apart from the default store,
@@ -182,7 +182,7 @@ final class BrowserPage: NSObject {
     }
 
     /// The effects as last asked for; a page that loads afresh gets them again.
-    @ObservationIgnored private var effects = PageEffects(shown: false, action: nil, done: true)
+    private var effects = PageEffects(shown: false, action: nil, done: true)
 
     func showEffects(_ effects: PageEffects) {
         self.effects = effects
@@ -447,7 +447,7 @@ extension BrowserPage: WKNavigationDelegate, WKUIDelegate {
 /// A conversation's browser in the workbench or full screen: the tab in front, its bar, and the tabs.
 struct WorkbenchBrowser: View {
     let model: BrowserModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         Group {
@@ -853,7 +853,7 @@ struct FullScreenBrowser: View {
     /// A group chat's: a row over the page switches between its members' browsers and its own.
     var roomId: String?
     let close: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// The browser picked in that row; until then, the one it opened on.
     @State private var picked: BrowserModel?
 
@@ -948,7 +948,7 @@ extension EnvironmentValues {
 /// A group chat's browsers, one capsule each, over the page: the group's own and each member's that
 /// has been used, the one shown filled. A green dot: that one's agent is at work there.
 private struct BrowserOwnerRow: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let browsers: [GroupBrowser]
     let room: RoomInfo?
     let shown: BrowserModel

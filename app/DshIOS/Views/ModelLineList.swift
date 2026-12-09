@@ -24,7 +24,7 @@ struct ModelSearchList: View {
 
     let target: Target
     let context: ComposerContext
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var unfolded: Set<String> = []
@@ -312,8 +312,8 @@ struct ModelSearchList: View {
 /// Bot's page push it; `CatalogModelSheet` wraps it for a Bot chat's menu.
 struct CatalogModelPage: View {
     let target: ModelSearchList.Target
-    @Environment(AppModel.self) private var app
-    @State private var context = ComposerContext()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var context = ComposerContext()
 
     var body: some View {
         ModelSearchList(target: target, context: context)

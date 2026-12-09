@@ -25,7 +25,7 @@ struct FishPocketEverywhereRow: View {
 /// switch as a card, right under the balance, for people who bought credits and look for where
 /// to use them.
 struct FishPocketEverywhereCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var confirming = false
     @State private var working = false
 
@@ -58,7 +58,7 @@ struct FishPocketEverywhereCard: View {
 }
 
 private struct FishPocketEverywhereConfirm: ViewModifier {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Binding var confirming: Bool
     @Binding var working: Bool
 

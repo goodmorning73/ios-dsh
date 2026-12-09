@@ -242,11 +242,11 @@ private struct PermissionCard: View {
 /// Where each capability the permission cards are about stands now. Shared, so a card can tell
 /// which of its turn's other refusals are fixed too (`DeviceContinue`), and every card about one
 /// capability changes the moment any of them learns something new.
-@MainActor @Observable
-final class CapabilityStates {
+@MainActor 
+final class CapabilityStates: ObservableObject {
     static let shared = CapabilityStates()
-    private var permissions: [String: CapabilityPermission] = [:]
-    private var policies: [String: DshWritePolicy] = [:]
+    private @Published var permissions: [String: CapabilityPermission] = [:]
+    private @Published var policies: [String: DshWritePolicy] = [:]
 
     /// What iOS says at once when it can, otherwise the last answer; before the first answer the
     /// few it answers only later (alarms, health, notifications) are taken to be as the refusal

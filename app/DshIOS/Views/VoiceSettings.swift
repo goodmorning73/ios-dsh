@@ -7,7 +7,7 @@ import SwiftUI
 /// Volcengine is chosen without a key; `onReady` then runs once a working service is set up.
 struct VoiceInputSettingsPage: View {
     var onReady: (() -> Void)?
-    @State private var preferences = VoicePreferences.shared
+    @StateObject private var preferences = VoicePreferences.shared
     @State private var checking = false
     @State private var status: Status?
 
@@ -204,8 +204,8 @@ struct VolcKeySection: View {
     /// above (`VoiceService`), so it is not asked twice.
     var choosesRoute = true
     var onReady: (() -> Void)?
-    @Environment(AppModel.self) private var app
-    @State private var speech = VolcSpeech.shared
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var speech = VolcSpeech.shared
     @State private var draft = ""
     @State private var checking = false
     @State private var status: Status?
@@ -477,11 +477,11 @@ struct VolcKeySection: View {
 /// user, and its voice. DeepSeek has voices of its own; Volcengine speaks in the call's voice and
 /// is reached the way calls are. Below, where voice messages may be sent (`VoiceMessageSections`).
 struct ReadAloudSettingsPage: View {
-    @State private var preferences = VoicePreferences.shared
-    @State private var reading = ReadAloud.shared
-    @State private var speech = VolcSpeech.shared
+    @StateObject private var preferences = VoicePreferences.shared
+    @StateObject private var reading = ReadAloud.shared
+    @StateObject private var speech = VolcSpeech.shared
     @State private var callVoice = CallVoice.chosen
-    @State private var preview = VoicePreview.shared
+    @StateObject private var preview = VoicePreview.shared
 
     var body: some View {
         List {

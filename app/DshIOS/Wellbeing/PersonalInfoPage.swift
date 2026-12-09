@@ -4,7 +4,7 @@ import SwiftUI
 /// to delete it, whom to ask, and how to take back the agreement to the user agreement and privacy
 /// policy. Everything here points at pages the app already has; the page itself keeps nothing.
 struct PersonalInfoPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var confirmingWithdraw = false
     @State private var withdrawing = false
 

@@ -49,7 +49,7 @@ private struct CardSheetModifier<Item: Identifiable, Card: View>: ViewModifier {
     /// A card from UIKit is up or still on its way down: an ordinary sheet waits for it, as
     /// UIKit presents only one at a time.
     @State private var cardUp = false
-    @Environment(AppModel.self) private var app: AppModel?
+    @EnvironmentObject private var app: AppModel: AppModel?
 
     func body(content: Content) -> some View {
         if CardSheet.throughUIKit {
@@ -303,7 +303,7 @@ private struct CardRoot<Card: View>: View {
     var body: some View {
         card
             .environment(\.cardSheetSizing, sizing)
-            .environment(app)
+            .environmentObject(app)
             .environment(\.sessionModel, environment.sessionModel)
             .environment(\.fileLinkScope, environment.fileLinkScope)
             .environment(\.fileMentions, environment.fileMentions)

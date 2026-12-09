@@ -24,15 +24,15 @@ enum BotScheduleTarget: Equatable {
 /// The scheduled tasks of a Bot or a group, read from ds-bot. Owned by the page that shows
 /// them, which also presents the new-task sheet: a section's modifiers would go to every row.
 @MainActor
-@Observable
-final class BotSchedules {
+
+final class BotSchedules: ObservableObject {
     let target: BotScheduleTarget
-    private(set) var tasks: [JSON] = []
-    private(set) var available = true
+    private(set) @Published var tasks: [JSON] = []
+    private(set) @Published var available = true
     /// ds-bot can pause and resume tasks here (`canPause`: DSH keeps tasks for the whole host).
-    private(set) var canPause = false
-    private(set) var loaded = false
-    var creating = false
+    private(set) @Published var canPause = false
+    private(set) @Published var loaded = false
+    @Published var creating = false
     let catalog = ScheduleCatalog()
 
     init(target: BotScheduleTarget) { self.target = target }
@@ -104,7 +104,7 @@ extension View {
 /// and follows it when the chat moves to a new part. A swipe pauses or resumes one through
 /// ds-bot, which moves a task left on an earlier part to the chat's current one as it resumes.
 struct BotScheduleSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let schedules: BotSchedules
 
     var body: some View {
@@ -187,7 +187,7 @@ struct BotScheduleCreateSheet: View {
         }
     }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let target: BotScheduleTarget
     let created: (JSON) -> Void

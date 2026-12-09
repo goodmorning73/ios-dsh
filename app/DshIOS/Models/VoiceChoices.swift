@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// Who a voice can be picked for, over the defaults in 模型设置 → 朗读和语音消息 and 语音通话.
 enum VoiceOwner: Hashable {
@@ -17,14 +17,14 @@ enum VoiceOwner: Hashable {
 /// The voices picked for single Bots and conversations, for calls and for reading aloud. Kept by
 /// the app on this device only: DS Bot and DSH know nothing of them.
 @MainActor
-@Observable
-final class VoiceChoices {
+
+final class VoiceChoices: ObservableObject {
     static let shared = VoiceChoices()
 
     private static let callKey = "callVoiceOverrides"
     private static let readingKey = "readingVoiceOverrides"
-    private var calls = UserDefaults.standard.dictionary(forKey: callKey) as? [String: String] ?? [:]
-    private var readings = UserDefaults.standard.dictionary(forKey: readingKey) as? [String: String] ?? [:]
+    private @Published var calls = UserDefaults.standard.dictionary(forKey: callKey) as? [String: String] ?? [:]
+    private @Published var readings = UserDefaults.standard.dictionary(forKey: readingKey) as? [String: String] ?? [:]
 
     private init() {}
 
@@ -85,12 +85,12 @@ final class VoiceChoices {
 /// The default and the voices picked for Bots and conversations name them by id like any other;
 /// one removed is no longer found, and those go back to the default.
 @MainActor
-@Observable
-final class CustomVoices {
+
+final class CustomVoices: ObservableObject {
     static let shared = CustomVoices()
 
     private static let key = "customCallVoices"
-    private(set) var voices: [CallVoice]
+    private(set) @Published var voices: [CallVoice]
 
     private struct Stored: Codable {
         var id: String

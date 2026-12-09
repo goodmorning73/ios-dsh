@@ -13,8 +13,8 @@ import SwiftUI
 /// from then on whatever the Music app plays is shown, until its queue runs out or the person closes
 /// it here. Music they put on in the Music app themselves is not this app's to show. It needs no
 /// running app (the Music app plays it), so it is not counted to `BackgroundWork`.
-@MainActor @Observable
-final class NowPlaying {
+@MainActor 
+final class NowPlaying: ObservableObject {
     static let shared = NowPlaying()
     /// Posted (from any thread) when Fish Pocket started the Music app playing.
     nonisolated static let started = Notification.Name("DshMusicStarted")
@@ -28,25 +28,25 @@ final class NowPlaying {
         let duration: TimeInterval
     }
 
-    private(set) var song: Song?
-    private(set) var playing = false
-    private(set) var cover: UIImage?
+    private(set) @Published var song: Song?
+    private(set) @Published var playing = false
+    private(set) @Published var cover: UIImage?
     /// Where the song was when last read, and when: the clock runs on from there while it plays.
-    private(set) var position: TimeInterval = 0
-    private(set) var readAt = Date()
+    private(set) @Published var position: TimeInterval = 0
+    private(set) @Published var readAt = Date()
 
     /// There is something to show.
     var shown: Bool { song != nil }
 
     /// Fish Pocket put on what the Music app plays, and it has not been closed here. Kept across
     /// launches: the music goes on when the app is gone.
-    private var ours = UserDefaults.standard.bool(forKey: oursKey) {
+    private @Published var ours = UserDefaults.standard.bool(forKey: oursKey) {
         didSet { UserDefaults.standard.set(ours, forKey: Self.oursKey) }
     }
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    @ObservationIgnored private var playerObservers: [NSObjectProtocol] = []
-    @ObservationIgnored private var coverOf: UInt64?
-    @ObservationIgnored private var demo = false
+    private var observers: [NSObjectProtocol] = []
+    private var playerObservers: [NSObjectProtocol] = []
+    private var coverOf: UInt64?
+    private var demo = false
 
     private var player: MPMusicPlayerController { .systemMusicPlayer }
 
@@ -184,7 +184,7 @@ final class NowPlaying {
 /// The song's cover, or a note where there is none.
 struct NowPlayingCover: View {
     let size: CGFloat
-    @State private var model = NowPlaying.shared
+    @StateObject private var model = NowPlaying.shared
 
     var body: some View {
         Group {
@@ -207,7 +207,7 @@ struct NowPlayingCover: View {
 /// `NowPlayingSheet`.
 struct NowPlayingRow: View {
     let open: () -> Void
-    @State private var model = NowPlaying.shared
+    @StateObject private var model = NowPlaying.shared
 
     var body: some View {
         if let song = model.song {
@@ -248,7 +248,7 @@ struct NowPlayingRow: View {
 struct NowPlayingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @State private var model = NowPlaying.shared
+    @StateObject private var model = NowPlaying.shared
     /// Half height (the sheet opens so, and can be pulled up): the cover goes small beside the
     /// title, so the progress and the three buttons still show without scrolling.
     @State private var half = true

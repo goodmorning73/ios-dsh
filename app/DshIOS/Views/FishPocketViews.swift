@@ -25,7 +25,7 @@ struct FishPocketPrivacyNote: View {
 /// 「我已阅读并同意《用户服务协议》《隐私政策》」 by the sign-in buttons of the mainland edition:
 /// unticked to start with, and signing in waits for it (`FishPocketAccount.signInConsentMissing`).
 struct SignInConsent: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// Bumped by a sign-in tried without the box ticked: the row gives a shake.
     var nudge = 0
 
@@ -81,7 +81,7 @@ struct SignInConsent: View {
 struct FishPocketPage: View {
     /// Opened because a conversation ran out of credits: the page is then about buying more.
     var topUp = false
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.systemLists) private var systemLists
     @State private var selected: String?
     @State private var phoneSheet = false
@@ -196,11 +196,11 @@ struct FishPocketPage: View {
             if account.signedIn { await account.loadInvites() } else { await account.loadSignInOptions() }
         }
         .refreshable { await account.refresh() }
-        .sheet(isPresented: $phoneSheet) { PhoneSignInSheet().environment(app) }
+        .sheet(isPresented: $phoneSheet) { PhoneSignInSheet().environmentObject(app) }
         .onChange(of: account.signInAgreed) { _, agreed in
             if agreed, failure == SignInConsent.missing { failure = nil }
         }
-        .sheet(isPresented: $bindSheet) { PhoneBindingSheet().environment(app).sheetNotices() }
+        .sheet(isPresented: $bindSheet) { PhoneBindingSheet().environmentObject(app).sheetNotices() }
         // Signed in here just now, in an app that asks for a number: the binding page comes next.
         .onChange(of: account.signedIn) { _, signedIn in
             if signedIn, account.phoneRequired { bindSheet = true }
@@ -666,7 +666,7 @@ struct CardSurface: ViewModifier {
 /// 有邀请码？ under the ways to sign in: a friend's code, optional, entered for the account once
 /// it is in. Folded until asked for, or while a code is already typed.
 struct SignInInviteCode: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var unfolded = false
     @FocusState private var focused: Bool
 
@@ -709,7 +709,7 @@ struct SignInInviteCode: View {
 struct AppleSignInButton: View {
     /// A failure to show; nil clears it.
     let report: (String?) -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var nonce = FishPocketAccount.appleNonce()
     @State private var busy = false
@@ -752,7 +752,7 @@ struct AppleSignInButton: View {
 
 /// Phone number and SMS code (mainland China numbers).
 struct PhoneSignInSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var phone = ""
     @State private var code = ""
@@ -908,7 +908,7 @@ enum MainlandPhone {
 /// or a new one in place of the one it has. Unbound, it can be put off (以后再说): only spending
 /// credits waits for it.
 struct PhoneBindingSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var phone = ""
@@ -1453,7 +1453,7 @@ struct FishPocketTopUpSheet: View {
 
 /// The Fish Pocket toast line (purchases credited, sign-in lost).
 struct FishPocketNotices: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         VStack {

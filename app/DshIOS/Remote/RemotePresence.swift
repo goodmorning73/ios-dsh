@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import Observation
+import Combine
 import UIKit
 
 /// The sessions on a computer that the phone answers for, outside their conversations. The

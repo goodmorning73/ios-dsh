@@ -3,7 +3,7 @@ import SwiftUI
 /// A Bot's own chat: its session in the conversation view, with the Bot as the title
 /// and what waits on the user (a model to pick, a question, a form) above the composer.
 struct BotChatView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let botId: String
     @State private var detailOpen = false
     @State private var detailTab = BotDetailView.Tab.profile
@@ -67,7 +67,7 @@ struct BotChatView: View {
 
 /// The bar's title: the Bot's mark, name and what it is doing.
 private struct BotTitle: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
 
     var body: some View {
@@ -102,7 +102,7 @@ struct BotTitleCapsule: ViewModifier {
 
 /// What waits on the user in this chat. Tool approvals are the conversation view's own.
 private struct BotPending: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
 
     var body: some View {
@@ -137,7 +137,7 @@ private struct BotPending: View {
 /// cannot be read again, so the way on is a new part (`recover-session`), as ds-bot's web chat
 /// offers. Its memory and its earlier parts stay.
 private struct BotLostSessionCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     @State private var working = false
 
@@ -170,7 +170,7 @@ private struct BotLostSessionCard: View {
 /// twice or more in a row the same way a clean part can help (`consecutive`, 0.4.7) also offers
 /// a clean part. The notice in the chat says what failed; this card is what to do.
 private struct BotFailureCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     @State private var busy = false
     @State private var choosingModel = false
@@ -324,7 +324,7 @@ private struct BotFailureCard: View {
 /// without progress, a restart that cut it off). As its web card does (work-pause-card.js):
 /// Continue takes it up again, Cancel drops it with what it handed on in turn.
 private struct BotPausedWorkCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let work: JSON
     @State private var busy = false
 
@@ -391,7 +391,7 @@ struct BotCard<Content: View>: View {
 /// A question the Bot asked (ds-bot's `ask_user`): its options as buttons. Every new question
 /// opens expanded; tapping the title folds it to one line, so the chat above can be read first.
 private struct BotQuestionCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     let question: JSON
     @State private var collapsed = false
@@ -498,7 +498,7 @@ private struct BotQuestionCard: View {
 
 /// A Bot holds its greeting until it has a model.
 private struct BotModelPicker: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     @State private var saving = false
 
@@ -567,7 +567,7 @@ private struct BotModelPicker: View {
 /// The chat's menu in the bar: what the chat can do beyond sending a message. A Bot's starts with
 /// its model and level, which open the same model list as a conversation's.
 struct BotChatMenu: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var choosingModel = false
     let target: BotComposer
     let model: SessionModel

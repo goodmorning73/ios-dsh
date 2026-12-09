@@ -15,7 +15,7 @@ struct ConversationView: View {
     var bot: BotChrome?
     @Environment(\.botTimeline) private var botTimeline
     /// The global automation page (the reminders sheet leads there).
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     /// The split view's sidebar, as far as the conversation reaches it: room for the workbench, and
@@ -26,7 +26,7 @@ struct ConversationView: View {
     @State private var model: SessionModel?
     /// `model` is held in `app.localSessions` while the page is on screen: taken as it appears, given back as it goes.
     @State private var held = false
-    @State private var context = ComposerContext()
+    @StateObject private var context = ComposerContext()
     @State private var workbenchOpen = false
     /// On screen: not under a page pushed over it, nor on a tab out of sight (`shareRoom`).
     @State private var inFront = false
@@ -42,7 +42,7 @@ struct ConversationView: View {
     @State private var deferred: Set<String> = []
     @State private var showNewWorkspace = false
     @State private var showDeepSeekImport = false
-    @State private var jobs = JobsModel()
+    @StateObject private var jobs = JobsModel()
     @State private var headerSheet: SessionHeaderSheet?
     /// 「分享为图片」, from the title's menu (every round) or a reply's (its round).
     @State private var sharing: ShareFocus?
@@ -72,7 +72,7 @@ struct ConversationView: View {
     @State private var inputSheetUp = false
     /// Where the desk pet rests and where the timeline's visible part ends: the timeline's foot
     /// leaves the pet its room. Written by them and read by the foot alone, not by this body.
-    @State private var deskPetRoom = DeskPetRoom()
+    @StateObject private var deskPetRoom = DeskPetRoom()
     #if DEBUG
     @State private var demoApproval: PendingApproval?
     @State private var demoQuestion: PendingQuestion?
@@ -1173,7 +1173,7 @@ private struct RowOrColumn: Layout {
 /// Where a link in the conversation opens: the browser of the session it belongs to, found when
 /// the link is tapped (`BrowserOwnership`). In a modifier of its own, as it reads the app.
 private struct BrowserLinkScope: ViewModifier {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let sessionId: String
     let roomId: String?
     let beside: Bool
@@ -1187,7 +1187,7 @@ private struct BrowserLinkScope: ViewModifier {
 /// last row. A view of its own: whose browser a chip stands for is looked up in the session list,
 /// and the pet moves; read in the conversation's body, either would redraw the whole page.
 private struct TimelineFoot: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let sessionId: String
     let roomId: String?
     let showsJobs: Bool
@@ -1219,7 +1219,7 @@ private struct TimelineFoot: View {
 /// The conversation's name, for the app switcher. Read in a modifier of its own: where the name
 /// comes from the session list, every change to that list would redraw the whole conversation.
 private struct WindowTitle: ViewModifier {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let sessionId: String
     let hidden: Bool
 
@@ -1257,7 +1257,7 @@ private struct TimelineFollow: View {
 /// redraw `ConversationView`, do not re-diff every row.
 private struct TimelineList: View {
     let model: SessionModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.botTimeline) private var bot
     @Environment(\.botComposer) private var botChat
 
@@ -1710,7 +1710,7 @@ struct AssistantTurnView: View {
     @State private var landed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.conversationActions) private var actions
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// A Bot's chat: its reasoning shows only when asked for, and what it did beyond its words is drawn.
     @Environment(\.botTimeline) private var bot
     /// A Bot's own chat: the Bot's mark at the tail is the one loading indicator.
@@ -2077,7 +2077,7 @@ struct ReasoningSheet: View {
     /// The text as it stands now, where no session model holds it (a remote session).
     var current: ((String) -> String?)?
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// The 思考过程翻译 plugin's view of this block; only for this phone's sessions.
     @State private var translation: ReasoningTranslation?
     @State private var original = false

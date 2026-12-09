@@ -1,17 +1,17 @@
-import Observation
+import Combine
 import SwiftUI
 
 /// What the storage page counts: measured once when the page opens, and again after a clear.
 /// `progress` follows the real walk (the app, the engine's data, the caches), so the page can say
 /// how far it has got instead of spinning.
 @MainActor
-@Observable
-final class StorageUsage {
-    private(set) var tally = StorageFootprint.Tally()
-    private(set) var deviceTotal: Int64 = 0
-    private(set) var deviceFree: Int64 = 0
-    private(set) var progress: Double = 0
-    private(set) var measured = false
+
+final class StorageUsage: ObservableObject {
+    private(set) @Published var tally = StorageFootprint.Tally()
+    private(set) @Published var deviceTotal: Int64 = 0
+    private(set) @Published var deviceFree: Int64 = 0
+    private(set) @Published var progress: Double = 0
+    private(set) @Published var measured = false
 
     var cache: Int64 { tally[.cache] }
     /// The conversation itself, shown but never cleared from here.
@@ -53,7 +53,7 @@ final class StorageUsage {
 /// the phone's space at the top, then one card per kind of file. Only the caches can be cleared
 /// here; the conversation card opens what takes the room, size only.
 struct StoragePage: View {
-    @State private var usage = StorageUsage()
+    @StateObject private var usage = StorageUsage()
     @State private var route: Route?
 
     private enum Route: Hashable { case cache, data }

@@ -14,7 +14,7 @@ struct MainView: View {
 
     enum Sheet: String, Identifiable { case settings, modelSettings, plugins, store, schedules, signIn, cordis, share, watch, capabilities, connectors, phoneControl, remote, fishPocket, deepSeekAccount, miniApps, imageGen, shortcuts, callDial, dataExport, todo, wellbeing; var id: String { rawValue } }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -36,15 +36,15 @@ struct MainView: View {
     /// When the window last changed width: a list shown just after is the system's (`listMoved`).
     @State private var windowResized = Date.distantPast
     /// Where this window's page in front has its composer, for the notices above it.
-    @State private var docks = BottomDocks()
+    @StateObject private var docks = BottomDocks()
     /// The window's width as the app left the screen: the split view keeps it while out of sight (`split`).
     @State private var widthOnLeaving: CGFloat?
     @State private var searchRequest = 0
     @State private var drawerOpen = false
     @State private var tab = HomeTab.sessions
-    @State private var pin = MiniAppPin.shared
+    @StateObject private var pin = MiniAppPin.shared
     /// 活动's tab shows level bars while music Fish Pocket put on plays (`activitySymbol`).
-    @State private var nowPlaying = NowPlaying.shared
+    @StateObject private var nowPlaying = NowPlaying.shared
     /// The 会话 tab's stack: the conversation on screen (`selection`) on top of the list.
     @State private var sessionsPath: [DrawerView.Route]
     /// What the page pushed there shows. Left as it is when the page goes, as it slides off.
@@ -849,7 +849,7 @@ struct MainView: View {
         }
         .environment(\.openSession, OpenSessionAction(openSessionBox) { open(session: $0) })
         // This window's own: its pages' docks report here and its notices read here.
-        .environment(docks)
+        .environmentObject(docks)
     }
 
     // MARK: Credentials
@@ -2407,7 +2407,7 @@ struct HomeBadges: Equatable {
 /// Counts the tab bar's badges and hands `MainView` the numbers, which change far less often than
 /// what they are counted from.
 private struct HomeBadgeCounter: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Binding var badges: HomeBadges
 
     var body: some View {

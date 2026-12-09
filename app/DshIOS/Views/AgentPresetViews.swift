@@ -3,8 +3,8 @@ import SwiftUI
 /// The Agent preset roster (`agentPresets/list`) with the display copy the web keeps
 /// for shipped presets: a preset that publishes no name is one of these.
 @MainActor
-@Observable
-final class AgentPresetCatalog {
+
+final class AgentPresetCatalog: ObservableObject {
     struct Option: Identifiable, Hashable {
         let id: String
         let name: String
@@ -21,10 +21,10 @@ final class AgentPresetCatalog {
         }
     }
 
-    private(set) var options: [Option] = []
+    private(set) @Published var options: [Option] = []
     /// The new-task default the Host reports.
-    private(set) var fallback = ""
-    private(set) var codingTools = true
+    private(set) @Published var fallback = ""
+    private(set) @Published var codingTools = true
 
     var visible: [Option] { options.filter { codingTools || !$0.needsCodingTools } }
 
@@ -73,7 +73,7 @@ extension AppModel {
 struct AgentPresetChip: View {
     let sessionId: String
     let catalog: AgentPresetCatalog
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var current: String?
     @State private var choosing = false
 

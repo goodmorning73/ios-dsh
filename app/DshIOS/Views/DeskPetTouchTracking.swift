@@ -1,13 +1,13 @@
-import Observation
+import Combine
 import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
 @MainActor
-@Observable
-final class DeskPetTouches {
-    private(set) var revision = 0
-    private(set) var pressed = false
+
+final class DeskPetTouches: ObservableObject {
+    private(set) @Published var revision = 0
+    private(set) @Published var pressed = false
 
     func update(pressed: Bool) {
         self.pressed = pressed
@@ -23,7 +23,7 @@ extension EnvironmentValues {
 struct DeskPetTouchTracking: ViewModifier {
     @AppStorage(PetDefaults.enabled) private var enabled = PetDefaults.initiallyEnabled
     @AppStorage(PetDefaults.standby) private var standbyEnabled = true
-    @State private var touches = DeskPetTouches()
+    @StateObject private var touches = DeskPetTouches()
 
     func body(content: Content) -> some View {
         content

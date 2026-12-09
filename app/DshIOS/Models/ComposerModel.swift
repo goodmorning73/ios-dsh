@@ -1,6 +1,6 @@
 import CoreTransferable
 import Foundation
-import Observation
+import Combine
 import UIKit
 import UniformTypeIdentifiers
 
@@ -186,28 +186,28 @@ struct GoalInfo: Equatable {
 /// attachments and their uploads, the optimistic send with local echoes and
 /// failure restore (C-20, C-91), commands, the queue and the goal actions.
 @MainActor
-@Observable
-final class ComposerModel {
-    /// Weak: sends and uploads outlive the conversation that started them (the session owns this model).
-    @ObservationIgnored private weak var session: SessionModel?
-    @ObservationIgnored let sessionId: String
-    @ObservationIgnored let app: AppModel
 
-    var text: String {
+final class ComposerModel: ObservableObject {
+    /// Weak: sends and uploads outlive the conversation that started them (the session owns this model).
+    private weak var session: SessionModel?
+    let sessionId: String
+    let app: AppModel
+
+    @Published var text: String {
         didSet {
             if text != oldValue { persistDraft() }
             if text.isEmpty { spoken = false }
         }
     }
     /// Words spoken to the composer (按住说话) are in the draft: its prompt goes as `voice`.
-    @ObservationIgnored var spoken = false
-    private(set) var kuroCatStroke = KuroCatStroke()
-    private(set) var deskPetInputRevision = 0
+    var spoken = false
+    private(set) @Published var kuroCatStroke = KuroCatStroke()
+    private(set) @Published var deskPetInputRevision = 0
 
     func recordDeskPetInput() {
         if PetDefaults.isEnabled { deskPetInputRevision &+= 1 }
     }
-    @ObservationIgnored private var hardwareStroke: (key: KuroCatKey, time: ContinuousClock.Instant)?
+    private var hardwareStroke: (key: KuroCatKey, time: ContinuousClock.Instant)?
 
     func showKuroCatKey(_ key: KuroCatKey) {
         recordDeskPetInput()
@@ -235,42 +235,42 @@ final class ComposerModel {
     }
     /// Text quoted from the conversation, in the order added. Each is sent as a blockquote ahead of
     /// the text (`MessageQuotes.compose`) and kept with the draft (C-92).
-    private(set) var quotes: [String] = [] { didSet { if quotes != oldValue { persistDraft() } } }
-    private(set) var attachments: [DraftAttachment] = []
+    private(set) @Published var quotes: [String] = [] { didSet { if quotes != oldValue { persistDraft() } } }
+    private(set) @Published var attachments: [DraftAttachment] = []
     /// The library photo each attachment picked there came from (its asset identifier), so the ＋
     /// tray's photo row shows it ticked while it is in the draft (`RecentPhotos`). Not kept with
     /// the draft.
-    @ObservationIgnored var libraryAssets: [UUID: String] = [:]
-    private(set) var pending: [PendingSubmission] = []
+    var libraryAssets: [UUID: String] = [:]
+    private(set) @Published var pending: [PendingSubmission] = []
     /// Request ids of the messages shown as bubbles before the Host had them (`showsBubble`):
     /// their durable messages keep those rows (`SessionModel.rowId`).
-    private(set) var bubbleIds: Set<String> = []
+    private(set) @Published var bubbleIds: Set<String> = []
     /// A command line being executed: sending waits for it (C-87).
-    private(set) var executing = false
+    private(set) @Published var executing = false
     /// The live goal activation (`goals/get`): whether the goal will continue on its own.
-    private(set) var goalActivation: (id: String, revision: Int, armed: Bool)?
+    private(set) @Published var goalActivation: (id: String, revision: Int, armed: Bool)?
     /// `/plan` or `/plan off` on its way.
-    private(set) var planSwitching = false
+    private(set) @Published var planSwitching = false
     /// `/compact` on its way.
-    private(set) var compacting = false
+    private(set) @Published var compacting = false
     /// `agentTeams/setEnabled` on its way.
-    private(set) var teamSwitching = false
+    private(set) @Published var teamSwitching = false
     /// Bumped to ask the input for the keyboard (from outside it, or after a sheet).
-    private(set) var focusRequest = 0
+    private(set) @Published var focusRequest = 0
     /// Hold-to-talk: the bar's voice mode and the recording under the finger.
-    @ObservationIgnored let voice = VoiceInput()
+    let voice = VoiceInput()
     /// Cleared here; hidden until the projection catches up.
-    private var clearedGoalId: String?
+    private @Published var clearedGoalId: String?
 
-    @ObservationIgnored private var failedDrafts: [(seq: Int, text: String, quotes: [String])] = []
-    @ObservationIgnored private var restoredText: String?
-    @ObservationIgnored private var restoredQuotes: [String] = []
-    @ObservationIgnored private var sendSeq = 0
-    @ObservationIgnored private var uploadTasks: [UUID: Task<Void, Never>] = [:]
-    @ObservationIgnored private var uploadQueue: [UUID] = []
-    @ObservationIgnored private var activeUploads = 0
+    private var failedDrafts: [(seq: Int, text: String, quotes: [String])] = []
+    private var restoredText: String?
+    private var restoredQuotes: [String] = []
+    private var sendSeq = 0
+    private var uploadTasks: [UUID: Task<Void, Never>] = [:]
+    private var uploadQueue: [UUID] = []
+    private var activeUploads = 0
     /// The library's progress for each video still being read (`readMovie`); cancel stops the read.
-    @ObservationIgnored private var reads: [UUID: Progress] = [:]
+    private var reads: [UUID: Progress] = [:]
     /// `ui-conversation.maxConcurrentFileUploads` (C-150): the web's default, a client config the phone does not receive.
     static let maxConcurrentFileUploads = 2
 
@@ -417,7 +417,7 @@ final class ComposerModel {
     // MARK: Draft (C-92)
 
     /// What a reference shows in the field, against what the engine reads: `@标题`, not `@[标题](dsh-session:…)`.
-    private var mentions: [String: String] = [:]
+    private @Published var mentions: [String: String] = [:]
 
     func addMention(title: String, raw: String) -> String {
         let token = "@\(title)"

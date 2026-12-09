@@ -182,14 +182,14 @@ extension View {
 /// the timeline scroll, and it cannot step off them. So the timeline's foot leaves it room instead:
 /// at the end of the timeline, the last reply, the line saying it is still thinking, a card with a
 /// button to tap, all rise above where the pet rests. One per conversation page.
-@MainActor @Observable
-final class DeskPetRoom {
+@MainActor 
+final class DeskPetRoom: ObservableObject {
     /// The pet's visible part where it rests (not while dragged), in the window. Kept while the pet
     /// hides for a moment (a sheet over the composer, the app in the background): the rows would
     /// jump down and back. Nil when it does not fit.
-    var pet: CGRect?
+    @Published var pet: CGRect?
     /// The top of the dock, in the window: where the timeline's visible part ends.
-    var floor: CGFloat?
+    @Published var floor: CGFloat?
 
     /// The room the timeline's foot leaves the pet, past the chips' own (`ConversationActivity.room`).
     /// Only for a pet resting at the foot, on the dock or on the chips, over the column the rows are
@@ -290,7 +290,7 @@ private struct ActiveDeskPet: View {
     let obstacles: [Anchor<CGRect>]
     let style: DeskPetStyle
     let room: DeskPetRoom
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.botTimeline) private var bot
     @AppStorage(PetDefaults.size) private var size = PetDefaults.initialSize
     @AppStorage(PetDefaults.x) private var x = 0.0

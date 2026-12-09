@@ -14,7 +14,7 @@ struct ConversationActivity: View {
     var showsJobs = true
     let openBrowser: () -> Void
     let openJobs: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     /// What the picture shows: the browser in front, and in a group chat whose it is and how many
     /// more lie behind it.

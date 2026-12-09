@@ -14,8 +14,8 @@ import UIKit
 /// on from one paragraph into the next (`pickedBlock`).
 @MainActor
 final class InlineSelection {
-    @MainActor @Observable
-    final class Slot {
+    @MainActor 
+    final class Slot: ObservableObject {
         /// The block whose text is picked from; nil when the message is drawn as usual.
         fileprivate(set) var block: String?
     }

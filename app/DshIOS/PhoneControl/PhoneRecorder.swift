@@ -12,8 +12,8 @@ import SwiftUI
 ///   for nothing the user has not already allowed.
 /// - Files stay on this phone, keyed by session and turn; the conversation shows them under
 ///   that turn.
-@MainActor @Observable
-final class PhoneRecorder {
+@MainActor 
+final class PhoneRecorder: ObservableObject {
     static let shared = PhoneRecorder()
     static let enabledKey = "phoneControlRecording"
     static var enabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
@@ -29,15 +29,15 @@ final class PhoneRecorder {
         let file: String
     }
 
-    private(set) var recordings: [Recording] = []
+    private(set) @Published var recordings: [Recording] = []
     /// The turn being recorded now.
-    private(set) var current: (session: String, turn: Int)?
+    private(set) @Published var current: (session: String, turn: Int)?
 
-    private var stream: StreamFile?
-    private var startedAt = Date()
-    private var request: String?
-    private var stopTask: Task<Void, Never>?
-    private var leftApp = false
+    private @Published var stream: StreamFile?
+    private @Published var startedAt = Date()
+    private @Published var request: String?
+    private @Published var stopTask: Task<Void, Never>?
+    private @Published var leftApp = false
 
     /// Long enough for any task the agent should be doing on screen.
     private static let cap: Duration = .seconds(20 * 60)

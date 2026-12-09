@@ -6,8 +6,8 @@ import StoreKit
 /// 探索 → 其他 (on an iPad before iOS 18, in 设置's links) and, while `announces` is on, once by a page
 /// when the app opens (`GlobalEditionSheet`). The place is the App Store's (`Storefront`), the one
 /// the user downloads from, not the device's region; unknown, nothing is shown.
-@MainActor @Observable
-final class GlobalEditionOffer {
+@MainActor 
+final class GlobalEditionOffer: ObservableObject {
     static let shared = GlobalEditionOffer()
 
     /// The page when the app opens is off for now; `-dshOpen globaledition` still shows it. Turned on,
@@ -18,7 +18,7 @@ final class GlobalEditionOffer {
     private static let announcedKey = "edition.globalAnnounced"
 
     /// The App Store's country (ISO 3166-1 alpha-3), as last read.
-    private(set) var storefront: String?
+    private(set) @Published var storefront: String?
 
     private init() {
         storefront = UserDefaults.standard.string(forKey: Self.storefrontKey)

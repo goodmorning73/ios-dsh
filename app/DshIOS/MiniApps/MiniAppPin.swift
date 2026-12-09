@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// The Mini App the person pinned to the tab bar: a tab of its own after 探索 (`MainView`), the app
 /// running in it as it does full screen (`MiniAppScreen` without a close button). One at most: an
@@ -9,21 +9,21 @@ import Observation
 ///
 /// Pinned and unpinned from the app's ··· menu, full screen, in the tab, and on the Mini Apps page.
 /// Deleting the app unpins it.
-@MainActor @Observable
-final class MiniAppPin {
+@MainActor 
+final class MiniAppPin: ObservableObject {
     static let shared = MiniAppPin()
     private static let key = "dsh.miniApp.pinned"
 
     /// The pinned app as its folder says now (its name and icon may have changed); nil when none,
     /// or when its folder is gone.
-    private(set) var app: MiniApp?
+    private(set) @Published var app: MiniApp?
     /// Moves on when something opens the pinned app while it has a tab: that tab comes to the front
     /// instead of a second copy full screen (`MiniAppPresenter.open`).
-    private(set) var focus = 0
+    private(set) @Published var focus = 0
     /// A window shows the pinned app as a tab (`MainView`, while on the tab bar).
-    var hosted = false
+    @Published var hosted = false
 
-    private var id: String? {
+    private @Published var id: String? {
         didSet { UserDefaults.standard.set(id, forKey: Self.key) }
     }
 

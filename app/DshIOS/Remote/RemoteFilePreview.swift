@@ -112,7 +112,7 @@ struct RemoteFileView: View {
     @State private var revision = 0
     /// The copies on the phone, gone with the page (not when Quick Look covers it).
     @State private var copies = TemporaryCopies()
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     private var name: String { file.name }
     private var renderers: [FileRenderer] {

@@ -280,7 +280,7 @@ struct ImageViewer: View {
     @Environment(\.dismiss) private var dismiss
     /// The conversation the picture is in; nil where there is no draft to add to.
     @Environment(\.sessionModel) private var model
-    @Environment(AppModel.self) private var app: AppModel?
+    @EnvironmentObject private var app: AppModel: AppModel?
     @State private var marking = false
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1

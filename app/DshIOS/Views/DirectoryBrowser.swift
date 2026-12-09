@@ -8,7 +8,7 @@ struct NewWorkspaceView: View {
     /// Where the new workspace goes instead of a new conversation in it: a picker that asked for
     /// one (导入 DeepSeek 会话) keeps its own page and selects it.
     var onCreated: ((String) -> Void)?
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var stack: [String] = []
     @State private var showHidden = false
@@ -137,7 +137,7 @@ private struct DirectoryLevelView: View {
     let showHidden: Bool
     let reload: Int
     let loaded: (DirectoryListing) -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var listing: DirectoryListing?
     @State private var failure: String?
     @State private var slow = false

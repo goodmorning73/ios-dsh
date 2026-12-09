@@ -1,28 +1,28 @@
 import Foundation
-import Observation
+import Combine
 
 /// The records page's data: usage month by month (kept once read), and the credit history a
 /// page at a time. Lives as long as the page.
 @MainActor
-@Observable
-final class FishPocketRecords {
+
+final class FishPocketRecords: ObservableObject {
     enum Load<Value> {
         case loading
         case failed
         case loaded(Value)
     }
 
-    @ObservationIgnored private let account: FishPocketAccount
+    private let account: FishPocketAccount
 
-    private(set) var months: [FishPocketMonth: Load<FishPocketUsageMonth>] = [:]
+    private(set) @Published var months: [FishPocketMonth: Load<FishPocketUsageMonth>] = [:]
     /// The earliest month with anything, once a month has said.
-    private(set) var since: FishPocketMonth?
+    private(set) @Published var since: FishPocketMonth?
 
-    private(set) var history: Load<[FishPocketCreditEntry]> = .loading
+    private(set) @Published var history: Load<[FishPocketCreditEntry]> = .loading
     /// Net credits of the whole history (purchases and grants less refunds).
-    private(set) var historyTotal: Int?
-    private(set) var loadingMore = false
-    @ObservationIgnored private var historyCursor: String?
+    private(set) @Published var historyTotal: Int?
+    private(set) @Published var loadingMore = false
+    private var historyCursor: String?
     var hasMoreHistory: Bool { historyCursor != nil }
 
     init(account: FishPocketAccount) {

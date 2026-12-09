@@ -22,9 +22,9 @@ final class KaTeXTypesetter: NSObject {
 
     /// One formula's outcome, watched on its own: a picture arriving redraws the views that show it,
     /// not every reply on screen.
-    @Observable
-    final class Slot {
-        var state: State = .pending
+    
+    final class Slot: ObservableObject {
+        @Published var state: State = .pending
     }
 
     private struct Job {

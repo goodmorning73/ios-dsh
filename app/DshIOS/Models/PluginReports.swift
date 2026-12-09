@@ -1,12 +1,12 @@
 import Foundation
-import Observation
+import Combine
 
 /// Reporting a market plugin, and the takedown list that follows from reviewed reports. Both live on
 /// the Fish Pocket service; without it (forks, local builds) there is no report entry and nothing is
 /// taken down.
 @MainActor
-@Observable
-final class PluginReports {
+
+final class PluginReports: ObservableObject {
     static let shared = PluginReports()
 
     enum Category: String, CaseIterable, Identifiable {
@@ -77,10 +77,10 @@ final class PluginReports {
     private static let receiptsKey = "dsh.pluginReports.receipts"
     private static let takedownsKey = "dsh.pluginReports.takedowns"
 
-    private(set) var takedowns: [String: Takedown] = [:]
-    private(set) var receipts: [Receipt] = []
-    @ObservationIgnored private var takedownsReadAt: Date?
-    @ObservationIgnored private var reading: Task<Void, Never>?
+    private(set) @Published var takedowns: [String: Takedown] = [:]
+    private(set) @Published var receipts: [Receipt] = []
+    private var takedownsReadAt: Date?
+    private var reading: Task<Void, Never>?
 
     var available: Bool { FishPocketAPI.available }
 

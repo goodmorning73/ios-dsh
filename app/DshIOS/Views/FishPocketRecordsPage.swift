@@ -6,7 +6,7 @@ import SwiftUI
 struct FishPocketRecordsPage: View {
     private enum Tab { case usage, history }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.systemLists) private var systemLists
     @State private var records: FishPocketRecords?
     @State private var tab = Tab.usage

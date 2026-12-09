@@ -21,7 +21,7 @@ struct CandidatePanel: View {
     let showAll: () -> Void
     /// What a hardware Return does while the panel is up, kept current as the rows change.
     let onReturn: (ReturnChoice) -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.botComposer) private var bot
     @State private var references: [Row] = []
     @State private var searched = false
@@ -242,7 +242,7 @@ struct CandidateList: View {
     @State private var quoted: Bool
     @State private var references: [CandidatePanel.Row] = []
     @State private var searched = false
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.botComposer) private var bot
 
     init(model: SessionModel, context: ComposerContext, trigger: Character, query: String = "", quoted: Bool = false, leading: Bool = true, pick: @escaping (Candidate) -> Void) {

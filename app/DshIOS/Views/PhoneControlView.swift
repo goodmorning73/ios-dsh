@@ -8,7 +8,7 @@ import SwiftUI
 /// `ictrl://start` / `ictrl://stop` 链接。装它、签名、挂开发者镜像都在 iCTRL 和
 /// SideStore 里，本 App 不碰；详细步骤放在官网教程里，页面里只给入口。
 struct PhoneControlView: View {
-    @State private var service = PhoneControlService()
+    @StateObject private var service = PhoneControlService()
     @AppStorage(PhoneRecorder.enabledKey) private var recording = true
     @Environment(\.scenePhase) private var scenePhase
 
@@ -108,8 +108,8 @@ struct PhoneControlView: View {
     }
 }
 
-@MainActor @Observable
-final class PhoneControlService {
+@MainActor 
+final class PhoneControlService: ObservableObject {
     enum State: Equatable {
         case checking, notInstalled, stopped, running
 
@@ -131,7 +131,7 @@ final class PhoneControlService {
         }
     }
 
-    private(set) var state: State = .checking
+    private(set) @Published var state: State = .checking
 
     /// iCTRL's unauthenticated status endpoint; it answers only on this phone.
     private static let whoami = URL(string: "http://127.0.0.1:8200/whoami")!

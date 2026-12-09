@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// workspace that receives it; the conversations become sessions there, to be continued. Opened
 /// from the chip above the composer of a new conversation.
 struct DeepSeekImportSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var importer: DeepSeekImport?
     @State private var file: PickedFile?

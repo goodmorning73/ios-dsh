@@ -4,9 +4,9 @@ import SwiftUI
 /// may answer with a voice message (ordinary sessions and Bot chats apart) and the rule it follows
 /// for when one fits. They are read in the service and voice picked above, as replies are.
 struct VoiceMessageSections: View {
-    @State private var settings = VoiceMessageSettings.shared
+    @StateObject private var settings = VoiceMessageSettings.shared
     /// The rule as typed; saved after a pause and when leaving, not on every key.
-    @State private var draft = VoiceMessageSettings.shared.guidance
+    @StateObject private var draft = VoiceMessageSettings.shared.guidance
 
     var body: some View {
         Section {

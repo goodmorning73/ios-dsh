@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import SwiftUI
 
 /// One Bot of the team, as ds-bot's `state` lists it.
@@ -171,8 +171,8 @@ struct KnownTeam: Codable, Equatable {
 /// to read `state` again and carries each new entry of a Bot's own chat as it lands.
 /// The app pins the plugin's version (`PluginPins`): these endpoints carry no version.
 @MainActor
-@Observable
-final class BotModel {
+
+final class BotModel: ObservableObject {
     static let package = "ds-bot"
     /// The open-source project behind the Bot feature, linked where it is credited.
     static let projectURL = URL(string: "https://github.com/Fei2411/DS-Bot")!
@@ -190,68 +190,68 @@ final class BotModel {
         case ready
     }
 
-    @ObservationIgnored private unowned let app: AppModel
+    private unowned let app: AppModel
     /// The `state` view (bots, rooms, questions…), replaced on each new revision.
-    private(set) var team: JSON = .null
+    private(set) @Published var team: JSON = .null
     /// What changes without a revision: `activity` (per Bot) and `work`.
-    private(set) var activity: [String: JSON] = [:]
-    private(set) var work: JSON = .null
+    private(set) @Published var activity: [String: JSON] = [:]
+    private(set) @Published var work: JSON = .null
     /// The other live fields: `connectors`, `capabilityStatuses`, `learning`, `imStatus`…
-    private(set) var live: [String: JSON] = [:]
+    private(set) @Published var live: [String: JSON] = [:]
     private static let liveKeys = ["connectors", "capabilityStatuses", "learning", "learningSettled", "memoryReviews", "imStatus", "imVia", "botTails", "inbox"]
     /// The route answered: the plugin is loaded in this engine.
-    private(set) var reachable = false
+    private(set) @Published var reachable = false
     /// The team has been read: which Sessions are the Bots' is known.
     var teamLoaded: Bool { reachable && !team.isNull }
     /// Replies being written, by Session: the text so far.
-    private(set) var writing: [String: String] = [:]
+    private(set) @Published var writing: [String: String] = [:]
     /// Bumped whenever the feed (re)connects: what it missed is read again.
-    private(set) var feedGeneration = 0
-    private(set) var installing = false
-    var installError: String?
+    private(set) @Published var feedGeneration = 0
+    private(set) @Published var installing = false
+    @Published var installError: String?
     /// The running rounds of the open group chat (`room-progress`): `{callId, replies, speaking}`.
     /// A round's call settles only once every member has spoken; these carry the replies so far.
-    private(set) var rounds: [JSON] = []
+    private(set) @Published var rounds: [JSON] = []
     /// The group whose rounds `rounds` follows.
-    private(set) var roundsRoom: String?
+    private(set) @Published var roundsRoom: String?
     /// The rows of group rounds read from the group's book (`group-rows`), by the round's call id:
     /// `{rows, open, active, speaking}`. `open` is the newest round, whose rows grow as the group
     /// goes on; `active` says its members are at work, `speaking` who is answering.
-    private(set) var relayRows: [String: JSON] = [:]
+    private(set) @Published var relayRows: [String: JSON] = [:]
     /// The Fish Pocket service's refusals found in each group's member Sessions, by the group's id:
     /// when each came and what it said. A member's line in the group's book is one of them when it
     /// says the same at about the same time (the book keeps no more of the answer than its text).
-    private(set) var moderationMarks: [String: [ModerationMark]] = [:]
+    private(set) @Published var moderationMarks: [String: [ModerationMark]] = [:]
     /// Group rounds with a refused line, by the round's relay call id: their message from the user
     /// is hidden (`TimelineList`).
-    private(set) var moderatedRelays: Set<String> = []
+    private(set) @Published var moderatedRelays: Set<String> = []
     /// Open the scheduled tasks of the Bot or group whose chat asked (its ＋ tray).
-    var scheduleRequest: BotComposer?
+    @Published var scheduleRequest: BotComposer?
     /// Open a side question on the Bot whose chat asked (its ＋ tray).
-    var sideChatRequest: String?
+    @Published var sideChatRequest: String?
     /// Open the memory of the Bot whose chat asked (a "memory updated" line).
-    var memoryRequest: String?
+    @Published var memoryRequest: String?
     /// Show the Bot pages (the root view consumes it).
-    var openRequest: BotOpenRequest?
+    @Published var openRequest: BotOpenRequest?
     /// Approvals already announced, so each rings once.
-    @ObservationIgnored private var announcedApprovals: Set<String> = []
+    private var announcedApprovals: Set<String> = []
     /// The chat on screen (a Bot's or a group's id), kept by the root view: what waits there
     /// needs no announcement.
-    var visibleChat: String?
+    @Published var visibleChat: String?
     /// Its session: a turn that ends there is read as it lands.
     var visibleSession: String? {
         guard let visibleChat else { return nil }
         return bot(visibleChat)?.sessionId ?? room(visibleChat)?.sessionId
     }
 
-    @ObservationIgnored private var revision: Double?
-    @ObservationIgnored private var liveKey: String?
-    @ObservationIgnored private var followTask: Task<Void, Never>?
-    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    private var revision: Double?
+    private var liveKey: String?
+    private var followTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
     /// Group names being checked (`checkGroupNames`); `checkNamesAgain`: the list changed meanwhile.
-    @ObservationIgnored private var checkingNames = false
-    @ObservationIgnored private var checkNamesAgain = false
-    @ObservationIgnored private var listeners: [UUID: (String, JSON) -> Void] = [:]
+    private var checkingNames = false
+    private var checkNamesAgain = false
+    private var listeners: [UUID: (String, JSON) -> Void] = [:]
 
     init(app: AppModel) {
         self.app = app
@@ -331,7 +331,7 @@ final class BotModel {
             return false
         }
     }
-    @ObservationIgnored private var restoredChats: Set<String> = []
+    private var restoredChats: Set<String> = []
     /// The chat a Session of the team is shown in: its Bot's, or its group's (a member's Session
     /// there included). Nil for a Session the team does not run.
     func route(ofSession sessionId: String) -> BotRoute? {
@@ -460,7 +460,7 @@ final class BotModel {
         guard let folder = app.workspaces.first(where: { $0.path.hasSuffix(KnownTeam.defaultFolder) }) else { return KnownTeam() }
         return KnownTeam(workspaceId: folder.id, sessionIds: Set(folder.sessionIds))
     }
-    @ObservationIgnored private var knownTeam = KnownTeam.load()
+    private var knownTeam = KnownTeam.load()
 
     /// ds-bot is expected to answer: the plugin list is still being read, or the plugin is on and
     /// starting. Not once it is uninstalled or switched off, nor when it has kept silent too long to
@@ -473,8 +473,8 @@ final class BotModel {
         }
     }
     /// ds-bot has not answered for `teamWait` since the engine connected or since it last answered.
-    private(set) var waitedOut = false
-    @ObservationIgnored private var silentSince: ContinuousClock.Instant?
+    private(set) @Published var waitedOut = false
+    private var silentSince: ContinuousClock.Instant?
     /// Far longer than ds-bot takes to load on a phone.
     private static let teamWait: Duration = .seconds(90)
 

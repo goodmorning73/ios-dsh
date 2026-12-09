@@ -1,24 +1,24 @@
 import Foundation
-import Observation
+import Combine
 import UIKit
 
 /// One open conversation: follows the session's event stream and turns it
 /// into a timeline, tracks live assistant output, and sends the user's actions.
 @MainActor
-@Observable
-final class SessionModel {
-    let sessionId: String
-    @ObservationIgnored private let app: AppModel
 
-    private(set) var items: [TimelineItem] = []
+final class SessionModel: ObservableObject {
+    let sessionId: String
+    private let app: AppModel
+
+    private(set) @Published var items: [TimelineItem] = []
     /// Whether the timeline holds anything. For a view that asks only that: reading `items` there
     /// would redraw it at every change to the timeline.
-    private(set) var hasItems = false
-    private(set) var live: [AssistantBlock] = []
-    private(set) var running = false
-    private(set) var deskPetCompletion: Int?
-    private(set) var deskPetLiveAfter = -1
-    @ObservationIgnored private var seenDeskPetCompletion = -1
+    private(set) @Published var hasItems = false
+    private(set) @Published var live: [AssistantBlock] = []
+    private(set) @Published var running = false
+    private(set) @Published var deskPetCompletion: Int?
+    private(set) @Published var deskPetLiveAfter = -1
+    private var seenDeskPetCompletion = -1
     func consumeDeskPetCompletion(_ seq: Int) -> Bool {
         guard seq > seenDeskPetCompletion else { return false }
         seenDeskPetCompletion = seq
@@ -32,19 +32,19 @@ final class SessionModel {
     func clearDeskPetCompletion() {
         if deskPetCompletion != nil { deskPetCompletion = nil }
     }
-    private(set) var title: String?
-    private(set) var todos: [TodoItem] = []
+    private(set) @Published var title: String?
+    private(set) @Published var todos: [TodoItem] = []
     /// Rows of the `userQuestions` projection that continued unanswered.
-    private var continuedQuestions: [PendingQuestion] = []
+    private @Published var continuedQuestions: [PendingQuestion] = []
     /// A timed-out question between its rejection and the projection saying it continued.
-    private var detachedQuestions: [PendingQuestion] = []
+    private @Published var detachedQuestions: [PendingQuestion] = []
     /// `userQuestions.settled`: answers by call id, for the tool row.
-    private(set) var settledAnswers: [String: JSON] = [:]
+    private(set) @Published var settledAnswers: [String: JSON] = [:]
     /// `state` of each call in `userQuestions.active`.
-    private(set) var activeQuestionStates: [String: String] = [:]
-    private(set) var questionWaits: [String: QuestionWait] = [:]
-    private(set) var turnOutline: [TurnOutline] = []
-    var questionDrafts: [String: QuestionDraft] = [:]
+    private(set) @Published var activeQuestionStates: [String: String] = [:]
+    private(set) @Published var questionWaits: [String: QuestionWait] = [:]
+    private(set) @Published var turnOutline: [TurnOutline] = []
+    @Published var questionDrafts: [String: QuestionDraft] = [:]
 
     /// What is waiting on the user: requests this client holds, then questions the agent moved on from.
     var questions: [PendingQuestion] {
@@ -54,68 +54,68 @@ final class SessionModel {
         }
         return result
     }
-    private(set) var queued: [(id: String, text: String)] = []
-    private(set) var modelSelection: (provider: String, model: String, effort: String?)?
-    private(set) var permission: String?
-    private(set) var tokens: (input: Int, output: Int, cacheRead: Int) = (0, 0, 0)
-    private(set) var contextWindow: Int?
-    private(set) var contextTokens: Int?
-    private(set) var workingDirectory: String?
-    private(set) var turnInfo: [Int: TurnInfo] = [:]
-    private(set) var runningSince: Date?
-    private(set) var hasMoreHistory = false
-    private(set) var loadingOlder = false
-    private(set) var loaded = false
+    private(set) @Published var queued: [(id: String, text: String)] = []
+    private(set) @Published var modelSelection: (provider: String, model: String, effort: String?)?
+    private(set) @Published var permission: String?
+    private(set) @Published var tokens: (input: Int, output: Int, cacheRead: Int) = (0, 0, 0)
+    private(set) @Published var contextWindow: Int?
+    private(set) @Published var contextTokens: Int?
+    private(set) @Published var workingDirectory: String?
+    private(set) @Published var turnInfo: [Int: TurnInfo] = [:]
+    private(set) @Published var runningSince: Date?
+    private(set) @Published var hasMoreHistory = false
+    private(set) @Published var loadingOlder = false
+    private(set) @Published var loaded = false
     /// The stream is open and its snapshot is in: from here on each event comes as it happens.
     /// A kept conversation resuming is `loaded` from before, while what happens until its stream
     /// is back only arrives inside the next snapshot, which tells no one a turn started or ended.
-    @ObservationIgnored private(set) var following = false
+    private(set) var following = false
     /// Every projection value of the latest snapshot or refresh, for the composer docks.
-    @ObservationIgnored private var projectionValues: [String: Tracked<JSON?>] = [:]
-    var error: String?
+    private var projectionValues: [String: Tracked<JSON?>] = [:]
+    @Published var error: String?
     /// A subagent's parent-scoped address; the Host refuses a plain session address
     /// for a child, and its messages and stops go through the parent. Set before `start()`.
-    var subagentAddress: JSON?
+    @Published var subagentAddress: JSON?
     /// The child's own mode (`subagent` projection): tells an address opened as `unknown`.
-    private(set) var subagentMode: String?
+    private(set) @Published var subagentMode: String?
     /// The open conversation's model catalog; a prompt first moves off a model that no longer routes.
-    @ObservationIgnored weak var modelCatalog: ComposerContext?
+    weak var modelCatalog: ComposerContext?
     /// Composer state (draft, local echoes, attachments): one per open conversation.
-    @ObservationIgnored private(set) lazy var composer = ComposerModel(session: self, app: app)
+    private(set) lazy var composer = ComposerModel(session: self, app: app)
     /// The voice call on this conversation hears its turns here: each start and end, and the
     /// answer's text as it streams, every delta as it comes (the view's own copy waits 80 ms).
-    @ObservationIgnored var callListener: ((CallSignal) -> Void)?
+    var callListener: ((CallSignal) -> Void)?
     /// Others that follow this conversation's turns the same way (a Mini App waiting on the agent,
     /// `MiniAppAgent`), each under its own key.
-    @ObservationIgnored var turnObservers: [UUID: (CallSignal) -> Void] = [:]
+    var turnObservers: [UUID: (CallSignal) -> Void] = [:]
 
     /// Durable events folded so far (the source of `items`).
-    @ObservationIgnored private var timeline = TimelineBuilder()
+    private var timeline = TimelineBuilder()
     /// The events themselves, oldest first: a page of older history refolds from the start.
-    @ObservationIgnored private var events: [JSON] = []
+    private var events: [JSON] = []
     #if DEBUG
     /// `-dshOpen longtimeline`: the older pages `loadOlder` reads in place of the engine's, newest first.
-    @ObservationIgnored var debugOlderPages: [[JSON]] = []
+    var debugOlderPages: [[JSON]] = []
     #endif
-    @ObservationIgnored private var cursor = -1
-    @ObservationIgnored private var followTask: Task<Void, Never>?
-    @ObservationIgnored private var projectionTask: Task<Void, Never>?
-    @ObservationIgnored private var liveAttempt: String?
+    private var cursor = -1
+    private var followTask: Task<Void, Never>?
+    private var projectionTask: Task<Void, Never>?
+    private var liveAttempt: String?
     /// The turn and step of the live attempt, from its `start` frame: they name its thinking.
-    @ObservationIgnored private var liveStep: (turn: Int?, step: Int?) = (nil, nil)
-    @ObservationIgnored private var livePartials: [Int: (kind: String, text: String, toolId: String?, toolName: String?)] = [:]
+    private var liveStep: (turn: Int?, step: Int?) = (nil, nil)
+    private var livePartials: [Int: (kind: String, text: String, toolId: String?, toolName: String?)] = [:]
     /// Pending publish of `live`: chunks arrive per token, the view redraws at most this often.
-    @ObservationIgnored private var livePublish: Task<Void, Never>?
-    @ObservationIgnored private var waitClaims: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var waitTimers: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private let imageCache: NSCache<NSString, UIImage> = {
+    private var livePublish: Task<Void, Never>?
+    private var waitClaims: [String: Task<Void, Never>] = [:]
+    private var waitTimers: [String: Task<Void, Never>] = [:]
+    private let imageCache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
         cache.countLimit = 60
         // Only animated pictures count (`AnimatedPicture.cost`): their frames are decoded up front.
         cache.totalCostLimit = 120 << 20
         return cache
     }()
-    @ObservationIgnored private let previewCache: NSCache<NSString, UIImage> = {
+    private let previewCache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
         cache.countLimit = 40
         return cache
@@ -129,7 +129,7 @@ final class SessionModel {
     /// The last user message the latest `session/follow` snapshot held: the first one, a kept
     /// conversation catching up on its return, a reconnect. Those are history; only later ones
     /// were sent while the conversation was on screen.
-    @ObservationIgnored private(set) var snapshotThrough = 0
+    private(set) var snapshotThrough = 0
 
     var client: EngineClient { app.client }
 
@@ -188,7 +188,7 @@ final class SessionModel {
 
     /// Where this conversation was made while the list knows it as blank: what `replaceLostBlank`
     /// makes its successor in.
-    @ObservationIgnored private var blankOrigin: (workspaceId: String, agentPreset: String?)?
+    private var blankOrigin: (workspaceId: String, agentPreset: String?)?
 
     private func noteBlankOrigin() {
         guard subagentAddress == nil, let summary = app.sessions[sessionId], summary.blank,

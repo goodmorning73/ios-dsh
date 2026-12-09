@@ -84,14 +84,14 @@ enum MiniAppPermission: String, CaseIterable, Identifiable {
 }
 
 /// What the user answered, per app and capability, in the app's own data folder.
-@MainActor @Observable
-final class MiniAppGrants {
+@MainActor 
+final class MiniAppGrants: ObservableObject {
     static let shared = MiniAppGrants()
 
     enum Answer: String, Codable { case allowed, denied }
 
-    private(set) var answers: [String: [String: Answer]]
-    @ObservationIgnored private static let file = EnginePaths.data.appending(path: "mini-app-grants.json")
+    private(set) @Published var answers: [String: [String: Answer]]
+    private static let file = EnginePaths.data.appending(path: "mini-app-grants.json")
 
     private init() {
         answers = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode([String: [String: Answer]].self, from: $0) } ?? [:]

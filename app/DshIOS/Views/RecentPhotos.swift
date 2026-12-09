@@ -11,7 +11,7 @@ struct RecentPhotos: View {
     let draft: LibraryDraft
     /// What is ticked, for the tray's button.
     @Binding var pick: LibraryPick
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var picked: [PhotosPickerItem]
     /// Which of them are videos: what the picker says of a photo tapped here, what the draft

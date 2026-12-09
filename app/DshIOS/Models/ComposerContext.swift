@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// One provider's models in the catalog.
 struct ModelGroup: Identifiable {
@@ -31,10 +31,10 @@ final class EngineCatalogs {
     /// One value and the revision (`app.revision(…)`) it was read at; callers at the same revision
     /// share a read that is out.
     @MainActor
-    final class Slot {
-        private var held: (revision: Int, value: JSON)?
-        private var reading: (revision: Int, token: Int, task: Task<JSON?, Never>)?
-        private var reads = 0
+    final class Slot: ObservableObject {
+        private @Published var held: (revision: Int, value: JSON)?
+        private @Published var reading: (revision: Int, token: Int, task: Task<JSON?, Never>)?
+        private @Published var reads = 0
 
         /// What was read at `revision`, reading it if not yet; `force` reads again regardless
         /// (a key saved just now that the event has not caught up with). Nil when it failed and
@@ -100,8 +100,8 @@ extension AppModel {
 /// sets itself (a pick in a conversation, the 默认模型 page, 一键全部使用 Fish Pocket) is not in
 /// doubt and is shown at once (`adoptDefault`).
 @MainActor
-@Observable
-final class ModelCatalog {
+
+final class ModelCatalog: ObservableObject {
     typealias Selection = (provider: String, model: String, effort: String?)
 
     static let shared = ModelCatalog()
@@ -111,21 +111,21 @@ final class ModelCatalog {
     static let quiet: Duration = .milliseconds(800)
 
     /// Providers in the app's order (`ComposerContext.ordered`).
-    private(set) var groups: [ModelGroup] = []
+    private(set) @Published var groups: [ModelGroup] = []
     /// Providers whose model list failed to load (`failures`), shown with a retry.
-    private(set) var failures: [(id: String, name: String, message: String)] = []
-    private(set) var defaultSelection: Selection?
-    private(set) var loaded = false
-    private var reads = 0
+    private(set) @Published var failures: [(id: String, name: String, message: String)] = []
+    private(set) @Published var defaultSelection: Selection?
+    private(set) @Published var loaded = false
+    private @Published var reads = 0
     var loading: Bool { reads > 0 }
 
     /// The connection that asked last: one replaced since (an engine restart) no longer writes here.
-    @ObservationIgnored private weak var asker: AppModel?
+    private weak var asker: AppModel?
     /// The answer parsed into what is shown; the same answer again changes nothing on screen.
-    @ObservationIgnored private var shown: JSON?
+    private var shown: JSON?
     /// A default read that differs from the one shown, not yet known to hold.
-    @ObservationIgnored private var pending: Selection?
-    @ObservationIgnored private var settling: Task<Void, Never>?
+    private var pending: Selection?
+    private var settling: Task<Void, Never>?
 
     private init() {}
 
@@ -243,11 +243,11 @@ final class ModelCatalog {
 /// connection's shared catalogs (`EngineCatalogs`, `ModelCatalog`, the settings mirror); each
 /// follows its engine event.
 @MainActor
-@Observable
-final class ComposerContext {
-    private(set) var commands: [CommandDescriptor] = []
+
+final class ComposerContext: ObservableObject {
+    private(set) @Published var commands: [CommandDescriptor] = []
     /// The `/` catalog has been read for this conversation: it is read when first wanted.
-    private(set) var commandsLoaded = false
+    private(set) @Published var commandsLoaded = false
     /// The model catalog: the app's one copy, so a page that opens has it already.
     private var models: ModelCatalog { .shared }
     /// Providers in the app's order: Fish Pocket, the DeepSeek account, DeepSeek official, then the rest.
@@ -257,9 +257,9 @@ final class ComposerContext {
     var catalogDefault: (provider: String, model: String, effort: String?)? { models.defaultSelection }
     var catalogLoaded: Bool { models.loaded }
     var catalogLoading: Bool { models.loading }
-    private(set) var permissionOptions: [(value: String, name: String)] = []
+    private(set) @Published var permissionOptions: [(value: String, name: String)] = []
     /// `ui-conversation.busyEnter` (C-141): what Send does while the agent runs; steer unless set to queue.
-    private(set) var busyEnter = "steer"
+    private(set) @Published var busyEnter = "steer"
 
     /// What a conversation page needs as it opens; the `/` catalog waits until it is wanted.
     func load(app: AppModel) async {

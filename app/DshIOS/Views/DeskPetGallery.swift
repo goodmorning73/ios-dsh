@@ -5,7 +5,7 @@ struct DeskPetGallery: View {
     @Binding var style: String
     @Binding var enabled: Bool
     var onRevise: ((StoredDeskPet.CreationOrigin) -> Void)?
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var renameTarget: StoredDeskPet?
     @State private var previewTarget: StoredDeskPet?
     @State private var deleteTarget: StoredDeskPet?
@@ -191,7 +191,7 @@ struct DeskPetPreview: View {
 
 struct DeskPetImportPreview: View {
     let preview: DeskPetLibrary.ImportPreview
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var activity = PetActivity.resting
     @State private var animation = 0

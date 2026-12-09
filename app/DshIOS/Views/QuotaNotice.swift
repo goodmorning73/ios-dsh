@@ -8,7 +8,7 @@ struct QuotaNotice: View {
     let id: String
     let text: String
     let model: SessionModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// The route the turn ran on, kept from first sight: switching to Fish Pocket here must not
     /// turn this card into Fish Pocket's own before the message goes out again.
     @State private var route: String?
@@ -135,7 +135,7 @@ struct QuotaNotice: View {
 struct PhoneRequiredNotice: View {
     let id: String
     let model: SessionModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     private var isLast: Bool { model.items.last?.id == id && !model.running }
 

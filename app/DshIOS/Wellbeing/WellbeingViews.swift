@@ -206,8 +206,8 @@ struct WellbeingPage: View {
 
 struct EmergencyContactPage: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name = Wellbeing.shared.settings.contact?.name ?? ""
-    @State private var phone = Wellbeing.shared.settings.contact?.phone ?? ""
+    @StateObject private var name = Wellbeing.shared.settings.contact?.name ?? ""
+    @StateObject private var phone = Wellbeing.shared.settings.contact?.phone ?? ""
 
     var body: some View {
         List {
@@ -350,7 +350,7 @@ struct HelpLinesCard: View {
 /// Over a Bot's chat or a group while the notice is unread or the guardian blocked the Bot, and over
 /// any conversation or Mini App once minor mode's time for the day is used up, or at night.
 struct WellbeingGate: View {
-    @Environment(AppModel.self) private var app: AppModel?
+    @EnvironmentObject private var app: AppModel: AppModel?
     /// The conversation it covers; nil over a Mini App.
     var sessionId: String?
     /// A Bot's chat or a group.

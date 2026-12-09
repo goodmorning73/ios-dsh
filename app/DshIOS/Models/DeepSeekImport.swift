@@ -1,13 +1,13 @@
 import Foundation
-import Observation
+import Combine
 
 /// Importing a DeepSeek website export (`deepseek_data-*.zip`) as sessions of a workspace, through
 /// the official optional bundle `@deepseek-ai/dsh-deepseek-chat-import`. Only its Host half is used:
 /// the archive goes to its upload route, which answers NDJSON progress lines and one outcome line.
 /// Its browser half (the button and dialog of the web version) is not.
 @MainActor
-@Observable
-final class DeepSeekImport {
+
+final class DeepSeekImport: ObservableObject {
     static let bundle = "@deepseek-ai/dsh-deepseek-chat-import"
     private static let route = "api/deepseek-chat-import/archive"
 
@@ -32,9 +32,9 @@ final class DeepSeekImport {
         case failed(String)
     }
 
-    private(set) var phase: Phase = .idle
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private unowned let app: AppModel
+    private(set) @Published var phase: Phase = .idle
+    private var task: Task<Void, Never>?
+    private unowned let app: AppModel
 
     init(app: AppModel) { self.app = app }
 

@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import Observation
+import Combine
 
 /// DeepSeek's speech recognition and synthesis, through the engine's `/api/ios-speech` routes
 /// (`engine/plugins/ios-speech`). The engine sends the DeepSeek API key stored for the models, else
@@ -224,8 +224,8 @@ final class DeepSeekTranscriber: SpeechTranscriber {
 /// Which service hold-to-talk uses. Until the user picks one: Volcengine when its key is saved
 /// (it shows the text while the user speaks), else DeepSeek with the models' own key.
 @MainActor
-@Observable
-final class VoicePreferences {
+
+final class VoicePreferences: ObservableObject {
     static let shared = VoicePreferences()
 
     enum Source: String, CaseIterable, Identifiable {
@@ -245,11 +245,11 @@ final class VoicePreferences {
     private static let sourceKey = "voiceSource"
     private static let readingSourceKey = "readingSource"
     private static let readingVoiceKey = "readingVoice"
-    private var chosen: Source? = UserDefaults.standard.string(forKey: VoicePreferences.sourceKey).flatMap(Source.init(rawValue:))
+    private @Published var chosen: Source? = UserDefaults.standard.string(forKey: VoicePreferences.sourceKey).flatMap(Source.init(rawValue:))
 
     /// Which service reads replies aloud, picked by the user: DeepSeek until they pick another,
     /// never switched for them by which key is saved.
-    var readingSource: Source = UserDefaults.standard.string(forKey: VoicePreferences.readingSourceKey)
+    @Published var readingSource: Source = UserDefaults.standard.string(forKey: VoicePreferences.readingSourceKey)
         .flatMap(Source.init(rawValue:)) ?? .deepseek {
         didSet {
             UserDefaults.standard.set(readingSource.rawValue, forKey: Self.readingSourceKey)
@@ -259,7 +259,7 @@ final class VoicePreferences {
     }
 
     /// The DeepSeek voice replies are read in.
-    var readingVoice: DeepSeekSpeech.Voice = UserDefaults.standard.string(forKey: VoicePreferences.readingVoiceKey)
+    @Published var readingVoice: DeepSeekSpeech.Voice = UserDefaults.standard.string(forKey: VoicePreferences.readingVoiceKey)
         .flatMap(DeepSeekSpeech.Voice.init(rawValue:)) ?? .stella {
         didSet { UserDefaults.standard.set(readingVoice.rawValue, forKey: Self.readingVoiceKey) }
     }
@@ -279,12 +279,12 @@ final class VoicePreferences {
 /// Volcengine). Reading belongs to the conversation on screen (`scope`): moving to another one
 /// stops it.
 @MainActor
-@Observable
-final class ReadAloud {
+
+final class ReadAloud: ObservableObject {
     static let shared = ReadAloud()
 
     /// The session on screen. A change stops what is being read.
-    var scope: String? {
+    @Published var scope: String? {
         didSet {
             if scope != oldValue {
                 stop()
@@ -292,18 +292,18 @@ final class ReadAloud {
             }
         }
     }
-    private(set) var speaking = false
+    private(set) @Published var speaking = false
     /// Held where it was; `resume()` goes on from there.
-    private(set) var paused = false
+    private(set) @Published var paused = false
     /// A failure worded for a toast; the app model shows it.
-    @ObservationIgnored var onError: ((String) -> Void)?
+    var onError: ((String) -> Void)?
     /// Whose voice reads a conversation (`scope`): its Bot's, else its own. Set by the app model,
     /// which knows the Bots.
-    @ObservationIgnored var ownerFor: ((String?) -> VoiceOwner?)?
+    var ownerFor: ((String?) -> VoiceOwner?)?
 
-    @ObservationIgnored private var queue: [(text: String, voice: SynthesisVoice)] = []
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var player: PCMPlayer?
+    private var queue: [(text: String, voice: SynthesisVoice)] = []
+    private var task: Task<Void, Never>?
+    private var player: PCMPlayer?
 
     /// `owner`: whose voice reads it (a group member's); nil: the conversation's on screen.
     func toggle(_ text: String, owner: VoiceOwner? = nil) {

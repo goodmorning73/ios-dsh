@@ -27,7 +27,7 @@ final class CallWindow {
         }
         guard let window, let host else { return }
         window.overrideUserInterfaceStyle = Self.appStyle(in: scene, besides: window)
-        host.rootView = AnyView(CallScreen(call: call).environment(call.app))
+        host.rootView = AnyView(CallScreen(call: call).environmentObject(call.app))
         host.view.accessibilityViewIsModal = true
         let bounds = scene.coordinateSpace.bounds
         guard window.isHidden else {
@@ -101,7 +101,7 @@ final class CallBubbleWindow: NSObject {
         }
         guard let window, let host else { return }
         window.overrideUserInterfaceStyle = CallWindow.appStyle(in: scene, besides: window)
-        host.rootView = AnyView(CallBubble(call: call).environment(call.app))
+        host.rootView = AnyView(CallBubble(call: call).environmentObject(call.app))
         window.frame = frame(in: scene)
         guard window.isHidden else { return }
         window.alpha = 0
@@ -177,7 +177,7 @@ final class CallBubbleWindow: NSObject {
 /// while she thinks; under it the name and how the call stands; at the bottom three round
 /// buttons, with a card above them when something needs the user. At the top, small, the AI label.
 struct CallScreen: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let call: VoiceCall
     @State private var settingsOpen = false
 

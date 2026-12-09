@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 struct ConversationShareSheet: View {
     let title: String
     let rounds: [ShareRound]
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.locale) private var locale
     @State private var selected: Set<String>
     /// The round a reply's menu opened on, scrolled to at once.

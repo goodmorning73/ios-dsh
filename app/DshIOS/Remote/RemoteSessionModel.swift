@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// A draft that starts with `/`: the command it names and what follows.
 struct RemoteSlash {
@@ -32,59 +32,59 @@ struct RemoteSlash {
 /// event log. The live part (status, capabilities, pending requests) is re-read whenever the
 /// channel is re-established, and counts as current only while the channel is up.
 @MainActor
-@Observable
-final class RemoteSessionModel: Identifiable {
+
+final class RemoteSessionModel: Identifiable, ObservableObject {
     enum Link: Equatable { case connecting, live, reconnecting, failed(String) }
 
     let id: String
-    private(set) var meta: RemoteSession?
-    private(set) var rows: [RemoteRow] = []
-    private(set) var hasOlder = false
-    private(set) var loadingOlder = false
-    private(set) var loaded = false
-    private(set) var link = Link.connecting
-    private(set) var state: RemoteRuntimeState?
-    private(set) var capabilities = RemoteCapabilities()
-    private(set) var notices: [RemoteNotice] = []
-    private(set) var plan: RemotePlan?
-    private(set) var catalog: RemoteCatalog?
-    private(set) var commands: [RemoteCommand] = []
-    private(set) var pending: [RemotePendingMessage] = []
+    private(set) @Published var meta: RemoteSession?
+    private(set) @Published var rows: [RemoteRow] = []
+    private(set) @Published var hasOlder = false
+    private(set) @Published var loadingOlder = false
+    private(set) @Published var loaded = false
+    private(set) @Published var link = Link.connecting
+    private(set) @Published var state: RemoteRuntimeState?
+    private(set) @Published var capabilities = RemoteCapabilities()
+    private(set) @Published var notices: [RemoteNotice] = []
+    private(set) @Published var plan: RemotePlan?
+    private(set) @Published var catalog: RemoteCatalog?
+    private(set) @Published var commands: [RemoteCommand] = []
+    private(set) @Published var pending: [RemotePendingMessage] = []
     /// A send, stop, takeover or answer is on its way.
-    private(set) var working = false
+    private(set) @Published var working = false
     /// Requests answered from here that the agent has not settled yet.
-    private(set) var answering: Set<String> = []
+    private(set) @Published var answering: Set<String> = []
     /// Bumped when a command asks for the model and permission menu.
-    private(set) var optionsRequest = 0
+    private(set) @Published var optionsRequest = 0
     /// Status, capabilities and requests were read since the channel last came up. Observed:
     /// what can be sent or answered follows it.
-    private var fresh = false
+    private @Published var fresh = false
     /// The channel has been down for longer than a moment. A short drop (the app back in
     /// front, a network change, the server closing an idle socket) reconnects without a word:
     /// only one that lasts is said, in the title and the composer.
-    private(set) var struggling = false
-    var error: String?
+    private(set) @Published var struggling = false
+    @Published var error: String?
     /// Something to mention in passing (a toast), not a failure to stop for.
-    var notice: String?
-    var draft = ""
+    @Published var notice: String?
+    @Published var draft = ""
     /// Text quoted from the conversation, sent as blockquotes ahead of the draft (`MessageQuotes`).
-    private(set) var quotes: [String] = []
+    private(set) @Published var quotes: [String] = []
     /// Bumped by a new quote: the input takes the keyboard, to write what the quote is for.
-    private(set) var quoteRequest = 0
-    var attachments: [RemoteUpload] = []
+    private(set) @Published var quoteRequest = 0
+    @Published var attachments: [RemoteUpload] = []
 
-    @ObservationIgnored private weak var store: RemoteStore?
-    @ObservationIgnored private var items: [RemoteItem] = []
-    @ObservationIgnored private var builder = RemoteTimelineBuilder()
-    @ObservationIgnored private var cursor = "seq:0"
-    @ObservationIgnored private var seen: Set<String> = []
-    @ObservationIgnored private var seenOrder: [String] = []
-    @ObservationIgnored private var run: Task<Void, Never>?
+    private weak var store: RemoteStore?
+    private var items: [RemoteItem] = []
+    private var builder = RemoteTimelineBuilder()
+    private var cursor = "seq:0"
+    private var seen: Set<String> = []
+    private var seenOrder: [String] = []
+    private var run: Task<Void, Never>?
     /// Live facts were read at this time; frames that arrived earlier are older than them.
-    @ObservationIgnored private var barrier = 0.0
-    @ObservationIgnored private var rebuildQueued = false
-    @ObservationIgnored private var suspended = false
-    @ObservationIgnored private var patience: Task<Void, Never>?
+    private var barrier = 0.0
+    private var rebuildQueued = false
+    private var suspended = false
+    private var patience: Task<Void, Never>?
 
     /// How long the channel may be down before the page says so.
     private static let quietReconnect = Duration.seconds(5)

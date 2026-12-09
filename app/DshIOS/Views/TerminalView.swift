@@ -67,8 +67,8 @@ enum TerminalKey: CaseIterable {
 /// a time, and input is sent in order inside the Host's byte windows. A failed
 /// attachment stays on screen with its status until `connect()` runs again.
 @MainActor
-@Observable
-final class TerminalConnection {
+
+final class TerminalConnection: ObservableObject {
     enum Phase: Equatable {
         case connecting, connected, disconnected
         case failed(String)
@@ -78,31 +78,31 @@ final class TerminalConnection {
 
     let id = UUID()
     let terminalId: String
-    private(set) var phase = Phase.connecting
+    private(set) @Published var phase = Phase.connecting
     /// `WebTerminalInfo` of the last snapshot or state frame.
-    private(set) var info: JSON = .null
-    private(set) var writable = false
+    private(set) @Published var info: JSON = .null
+    private(set) @Published var writable = false
     /// ctrl is held for the next key; the emulator lets go after that key.
-    private(set) var controlActive = false
+    private(set) @Published var controlActive = false
 
     var exited: Bool { info["state"].string == "exited" }
 
-    @ObservationIgnored private let mux: StreamMux
-    @ObservationIgnored private let client: EngineClient
-    @ObservationIgnored private let sessionId: String
-    @ObservationIgnored private weak var view: SwiftTerm.TerminalView?
+    private let mux: StreamMux
+    private let client: EngineClient
+    private let sessionId: String
+    private weak var view: SwiftTerm.TerminalView?
     /// Frames that arrived before the view did, oldest first (a snapshot replaces them).
-    @ObservationIgnored private var unrendered: [JSON] = []
-    @ObservationIgnored private var attachTask: Task<Void, Never>?
-    @ObservationIgnored private var retainTask: Task<Void, Never>?
-    @ObservationIgnored private var senderTask: Task<Void, Never>?
-    @ObservationIgnored private var attachment: Attachment?
-    @ObservationIgnored private var maxInputBytes = 65536
-    @ObservationIgnored private var maxBufferedBytes = 2_097_152
-    @ObservationIgnored private var maxCols = 500
-    @ObservationIgnored private var maxRows = 200
-    @ObservationIgnored private var size: (cols: Int, rows: Int)?
-    @ObservationIgnored private var controlReset: NSObjectProtocol?
+    private var unrendered: [JSON] = []
+    private var attachTask: Task<Void, Never>?
+    private var retainTask: Task<Void, Never>?
+    private var senderTask: Task<Void, Never>?
+    private var attachment: Attachment?
+    private var maxInputBytes = 65536
+    private var maxBufferedBytes = 2_097_152
+    private var maxCols = 500
+    private var maxRows = 200
+    private var size: (cols: Int, rows: Int)?
+    private var controlReset: NSObjectProtocol?
 
     /// Largest single `write`: long pastes go up in pieces, each waiting for window room.
     private static let chunkBytes = 8192
@@ -138,7 +138,7 @@ final class TerminalConnection {
     private struct Open { weak var connection: TerminalConnection? }
     /// Until when this view takes input back if it finds itself read-only: an attachment begun by the
     /// view that handed it over can still land after this one's.
-    @ObservationIgnored private var reclaimUntil: Date?
+    private var reclaimUntil: Date?
 
     init(mux: StreamMux, client: EngineClient, sessionId: String, terminalId: String) {
         self.mux = mux

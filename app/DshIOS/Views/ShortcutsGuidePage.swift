@@ -5,7 +5,7 @@ import SwiftUI
 /// only as plain tiles, with no way to say which Bot, so the steps go through a blank automation;
 /// from iOS 27 automations are made like any shortcut, and the Bot is picked straight from search.
 struct ShortcutsGuidePage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
 
     var body: some View {

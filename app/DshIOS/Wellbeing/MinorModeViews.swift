@@ -4,7 +4,7 @@ import SwiftUI
 /// page behind their passcode (the day's limit on the whole app, the night, the last seven days,
 /// blocked Bots, the help card's alerts).
 struct MinorModePage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var unlocked = false
     @State private var settingUp = false
     @State private var newPasscode = false

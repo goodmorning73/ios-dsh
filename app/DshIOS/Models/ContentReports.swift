@@ -1,13 +1,13 @@
 import Foundation
-import Observation
+import Combine
 import UIKit
 
 /// Reporting what the AI made (a reply, a picture, a voice message) to Fish Pocket, where a person
 /// handles it. The mainland edition offers it on each of these, with the Fish Pocket service; the
 /// receipt stays on this device for 我的举报, as a plugin report's does (`PluginReports`).
 @MainActor
-@Observable
-final class ContentReports {
+
+final class ContentReports: ObservableObject {
     static let shared = ContentReports()
 
     /// Where the reported content was.
@@ -108,7 +108,7 @@ final class ContentReports {
     static let maxText = 8000
     private static let receiptsKey = "dsh.contentReports.receipts"
 
-    private(set) var receipts: [Receipt] = []
+    private(set) @Published var receipts: [Receipt] = []
 
     /// The mainland edition, with the Fish Pocket service (forks and local builds have none).
     var available: Bool { Edition.isMainland && FishPocketAPI.available }

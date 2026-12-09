@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import Observation
+import Combine
 import Security
 
 /// Volcengine's speech (豆包语音): streaming recognition for hold-to-talk and calls, synthesis for
@@ -10,8 +10,8 @@ import Security
 /// credits. Volcengine only takes long-lived keys, so the relay holds the service's key and the
 /// app sends the account's runtime key.
 @MainActor
-@Observable
-final class VolcSpeech {
+
+final class VolcSpeech: ObservableObject {
     static let shared = VolcSpeech()
 
     /// How the app reaches Volcengine.
@@ -53,8 +53,8 @@ final class VolcSpeech {
     private static let routeKey = "voiceVolcRoute"
 
     /// The saved key, or nil.
-    private(set) var key: String?
-    var resource: Resource {
+    private(set) @Published var key: String?
+    @Published var resource: Resource {
         didSet { UserDefaults.standard.set(resource.rawValue, forKey: Self.resourceKey) }
     }
     /// The way the user picked. Builds without the Fish Pocket service only have their own key.
@@ -66,12 +66,12 @@ final class VolcSpeech {
             VoiceMessageSync.shared.sync()
         }
     }
-    private var storedRoute: Route
+    private @Published var storedRoute: Route
     /// The Fish Pocket account's runtime key on this device, while signed in.
-    private(set) var fishPocketKey: String?
+    private(set) @Published var fishPocketKey: String?
     /// The relay refused the runtime key: the account issues a new one.
-    @ObservationIgnored var onRuntimeKeyRefused: (() -> Void)?
-    @ObservationIgnored private var lastRepair: Date?
+    var onRuntimeKeyRefused: (() -> Void)?
+    private var lastRepair: Date?
 
     /// What to connect with, on the route picked; nil until that route is set up.
     var credential: VolcCredential? {
@@ -87,7 +87,7 @@ final class VolcSpeech {
 
     var configured: Bool { credential != nil }
 
-    private var synthesis3Credential: VolcCredential?
+    private @Published var synthesis3Credential: VolcCredential?
 
     var synthesis3Enabled: Bool {
         guard let credential else { return false }

@@ -48,7 +48,7 @@ private struct SettingsSheet: View {
 }
 
 private struct SettingsList: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     @Environment(\.openSession) private var openSession
     @State private var pluginCount: Int?
@@ -212,7 +212,7 @@ private struct SettingsList: View {
 
 /// 设置 → 高级: the pages for people who look under the hood.
 private struct AdvancedSettingsPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     @State private var showWeb = false
     @State private var showCordis = false
@@ -274,7 +274,7 @@ private struct UpdateRow: View {
 
 /// 设置 → 关于: versions, storage and how the engine is doing.
 private struct AboutPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     let engineVersion: String?
 
@@ -326,7 +326,7 @@ private struct AboutPage: View {
 /// 关于 in the mainland edition: the filing details the service sends, where to report and complain,
 /// and the user agreement and privacy policy.
 private struct MainlandAboutSections: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         if let filings = app.fishPocket.filings {
@@ -378,7 +378,7 @@ private struct MainlandAboutSections: View {
 
 /// 全部设置: every settings namespace, by topic.
 private struct AllSettingsPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     private var mirror: SettingsMirror { app.settings }
 
@@ -667,7 +667,7 @@ extension View {
 
 /// `SupportLink`s in 设置 on an iPad before iOS 18; the arrow says each leaves the app.
 struct SupportLinksSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         Section {

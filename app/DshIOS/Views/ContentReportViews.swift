@@ -3,7 +3,7 @@ import SwiftUI
 /// 举报 on a reply, a picture or a voice message (mainland edition): the menu item, the sheet that
 /// shows what will be sent and asks what is wrong, then the report's number.
 struct ContentReportButton: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// Asked for at the tap: a picture is loaded only when it is reported.
     let subject: () async -> ContentReports.Subject?
 
@@ -31,7 +31,7 @@ enum ContentReportPresenter {
             ?? scenes.first { $0.activationState == .foregroundActive }?.keyWindow
         guard var top = window?.rootViewController else { return }
         while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
-        let host = UIHostingController(rootView: ContentReportSheet(subject: subject, close: hide).environment(app))
+        let host = UIHostingController(rootView: ContentReportSheet(subject: subject, close: hide).environmentObject(app))
         host.modalPresentationStyle = .pageSheet
         host.sheetPresentationController?.prefersGrabberVisible = true
         controller = host
@@ -46,7 +46,7 @@ enum ContentReportPresenter {
 }
 
 struct ContentReportSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let subject: ContentReports.Subject
     let close: () -> Void
 

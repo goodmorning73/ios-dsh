@@ -16,7 +16,7 @@ struct WatchSetupPage: View {
         }
     }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
     @State private var channel: Channel = AppDistribution.channel == .testFlight ? .testFlight : .appStore
     @State private var pairing = WatchPairing.current

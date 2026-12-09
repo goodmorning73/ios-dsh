@@ -121,7 +121,7 @@ extension BrowserPage {
 /// In a group chat it is one of several (`GroupBrowsers`): whose it is shows in its corner, and the
 /// others lie behind it as the edges of more cards.
 struct BrowserThumbnail: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let browser: BrowserModel
     /// Whose browser it is, in a group chat.
     var owner: GroupBrowser.Owner?
@@ -274,7 +274,7 @@ private struct OwnerMark: View {
 
 /// A group chat's browser's owner as a face: a member's own avatar, the group's for its own.
 struct OwnerFace: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let owner: GroupBrowser.Owner
     let room: RoomInfo?
     var size: CGFloat = 24

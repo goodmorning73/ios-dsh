@@ -6,13 +6,13 @@ import SwiftUI
 ///
 /// It says so because a Mini App is not a mini program of a platform that hands them out, and
 /// nobody looking at the app should take it for one.
-@MainActor @Observable
-final class MiniAppNotice {
+@MainActor 
+final class MiniAppNotice: ObservableObject {
     static let shared = MiniAppNotice()
     /// A launch argument `-dsh.miniApp.noticeAccepted NO` shows it again for a test.
     private static let key = "dsh.miniApp.noticeAccepted"
 
-    private(set) var accepted = UserDefaults.standard.bool(forKey: key)
+    private(set) @Published var accepted = UserDefaults.standard.bool(forKey: key)
 
     func accept() {
         accepted = true

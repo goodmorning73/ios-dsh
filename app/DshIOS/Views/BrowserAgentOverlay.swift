@@ -5,7 +5,7 @@ import SwiftUI
 /// nothing itself.
 struct BrowserAgentOverlay: View {
     let model: BrowserPage
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     private var presence: BrowserPresence { model.presence }
 

@@ -7,8 +7,8 @@ import SwiftUI
 /// asked on the same page, unless it is known already, so that minor mode covers the whole app and
 /// not only the Bots. Fish Pocket Global asks nothing.
 @MainActor
-@Observable
-final class PrivacyConsent {
+
+final class PrivacyConsent: ObservableObject {
     static let shared = PrivacyConsent()
 
     /// Raised when the agreements change enough to be agreed to again.
@@ -29,7 +29,7 @@ final class PrivacyConsent {
     }()
 
     /// Not agreed to yet: the app waits.
-    private(set) var needed: Bool
+    private(set) @Published var needed: Bool
 
     private init() {
         #if DEBUG

@@ -4,7 +4,7 @@ import SwiftUI
 /// attachments are shared by every message that carries them and the engine cannot delete a
 /// session, so nothing here is removed.
 struct DataPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     @State private var attachments: [StorageFootprint.StoredAttachment] = []
     @State private var conversations: [StoredConversation] = []

@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// timeout, saving to the workspace, the web composer's capsule, the cache) is under 更多设置.
 /// The canvas, gallery and Studio are the plugin's own pages in the web version.
 struct ImageGenSettingsPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var keys: [String: JSON] = [:]
     @State private var failure: String?
 
@@ -199,7 +199,7 @@ struct ImageGenSettingsPage: View {
 /// 生图 → Fish Pocket 账号: images paid in credits, through the Fish Pocket service, with no key
 /// of the user's own. What it is, the account it is paid from, and the switch to use it.
 struct ImageGenFishPocketPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var failure: String?
     @State private var working = false
 
@@ -338,7 +338,7 @@ private struct FieldRow<Field: View>: View {
 /// card leaves to its configuration file (the folder paths and the host-admission switch stay
 /// out: the folders are the engine's own, and the switch would turn away these very pages).
 struct ImageGenMoreSettingsPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var timeout = ""
     @State private var folder = ""
     @State private var ttl = ""
@@ -472,8 +472,8 @@ extension ImageGenChannel {
 /// 更多选项 page. Testing and fetching models read the saved settings, so they ask for unsaved
 /// changes to be saved first, as the plugin does.
 @MainActor
-@Observable
-final class ImageGenDraft {
+
+final class ImageGenDraft: ObservableObject {
     struct Note: Equatable {
         let text: String
         let error: Bool
@@ -484,31 +484,31 @@ final class ImageGenDraft {
     let channel: ImageGenChannel?
     let isNew: Bool
 
-    var label = ""
-    var key = ""
-    var keyInfo: JSON?
-    var baseURL = ""
-    var googleNative = false
-    var model = ""
-    var models: [String] = []
-    var editModel = ""
-    var editFormat = "multipart"
-    var outputFormat = "jpeg"
-    var watermark = true
-    var background = "opaque"
-    var sizeTable = ""
-    var quality = ""
-    var qualityOptions = ""
-    var generateExtra = ""
-    var editSizeMode = "auto"
-    var editExtra = ""
+    @Published var label = ""
+    @Published var key = ""
+    @Published var keyInfo: JSON?
+    @Published var baseURL = ""
+    @Published var googleNative = false
+    @Published var model = ""
+    @Published var models: [String] = []
+    @Published var editModel = ""
+    @Published var editFormat = "multipart"
+    @Published var outputFormat = "jpeg"
+    @Published var watermark = true
+    @Published var background = "opaque"
+    @Published var sizeTable = ""
+    @Published var quality = ""
+    @Published var qualityOptions = ""
+    @Published var generateExtra = ""
+    @Published var editSizeMode = "auto"
+    @Published var editExtra = ""
 
-    var fetched: [String] = []
-    var fetchNote: Note?
-    var note: Note?
-    var saving = false
-    var testing = false
-    var fetching = false
+    @Published var fetched: [String] = []
+    @Published var fetchNote: Note?
+    @Published var note: Note?
+    @Published var saving = false
+    @Published var testing = false
+    @Published var fetching = false
 
     init(provider: ImageGenProvider, channel: ImageGenChannel?, isNew: Bool) {
         self.provider = provider
@@ -788,7 +788,7 @@ final class ImageGenDraft {
 /// One API-key provider, or one OpenAI-compatible channel: key, address and model, a test,
 /// the channels (on OpenAI compatible), and the rest under 更多选项.
 struct ImageGenProviderPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ImageGenDraft
     @State private var keys: [String: JSON] = [:]
@@ -981,7 +981,7 @@ struct ImageGenProviderPage: View {
 /// OpenAI-compatible channel's name, models, edit request, quality and extra fields.
 struct ImageGenProviderOptionsPage: View {
     @Bindable var draft: ImageGenDraft
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     private var mirror: SettingsMirror { app.settings }
 
@@ -1157,7 +1157,7 @@ struct ImageGenProviderOptionsPage: View {
 
 /// 本地 ComfyUI: its address and timeout, and the imported API workflows, one in use.
 struct ImageGenComfyPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var loaded = false
     @State private var baseURL = ""
     @State private var workflows: [ImageGenWorkflow] = []
@@ -1356,7 +1356,7 @@ private struct ImageGenWorkflowPage: View {
 /// connectors' GitHub sign-in works the same way.
 struct ImageGenSubscriptionPage: View {
     let provider: ImageGenProvider
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var busy = false
     @State private var testing = false

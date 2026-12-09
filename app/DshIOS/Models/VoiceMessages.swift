@@ -1,14 +1,14 @@
 import AVFoundation
 import CryptoKit
 import Foundation
-import Observation
+import Combine
 
 /// 模型设置 → 语音消息: where the agent may answer with a voice message, and the rule it follows for
 /// when one fits. The engine offers its `send_voice_message` tool only where this allows it
 /// (`engine/plugins/ios-voice-message`); the app draws each call as a voice bubble.
 @MainActor
-@Observable
-final class VoiceMessageSettings {
+
+final class VoiceMessageSettings: ObservableObject {
     static let shared = VoiceMessageSettings()
 
     private static let sessionsKey = "voiceMessage.sessions"
@@ -16,15 +16,15 @@ final class VoiceMessageSettings {
     private static let guidanceKey = "voiceMessage.guidance"
 
     /// Ordinary sessions: off until the user turns it on (work happens there).
-    var allowSessions: Bool = UserDefaults.standard.object(forKey: VoiceMessageSettings.sessionsKey) as? Bool ?? false {
+    @Published var allowSessions: Bool = UserDefaults.standard.object(forKey: VoiceMessageSettings.sessionsKey) as? Bool ?? false {
         didSet { UserDefaults.standard.set(allowSessions, forKey: Self.sessionsKey); VoiceMessageSync.shared.sync() }
     }
     /// Bot chats: on until the user turns it off.
-    var allowBots: Bool = UserDefaults.standard.object(forKey: VoiceMessageSettings.botsKey) as? Bool ?? true {
+    @Published var allowBots: Bool = UserDefaults.standard.object(forKey: VoiceMessageSettings.botsKey) as? Bool ?? true {
         didSet { UserDefaults.standard.set(allowBots, forKey: Self.botsKey); VoiceMessageSync.shared.sync() }
     }
     /// The user's own rule; nil: the default, which follows the app's language and later versions.
-    private(set) var customGuidance: String? = UserDefaults.standard.string(forKey: VoiceMessageSettings.guidanceKey)
+    private(set) @Published var customGuidance: String? = UserDefaults.standard.string(forKey: VoiceMessageSettings.guidanceKey)
 
     var guidance: String { customGuidance ?? Self.defaultGuidance }
 
@@ -179,31 +179,31 @@ enum SynthesisVoice: Equatable {
 /// in, then keeps it as a WAV file in the caches, so playing it again starts at once; the system
 /// may clear them, and they are made again then.
 @MainActor
-@Observable
-final class VoiceMessagePlayer {
+
+final class VoiceMessagePlayer: ObservableObject {
     static let shared = VoiceMessagePlayer()
 
     /// The message being made or played (its tool call's id).
-    private(set) var current: String?
-    private(set) var loading = false
+    private(set) @Published var current: String?
+    private(set) @Published var loading = false
     /// Seconds of each message made so far, by its tool call's id.
-    private(set) var durations: [String: Int] = [:]
+    private(set) @Published var durations: [String: Int] = [:]
     /// Messages the user has played at least once (their tool call ids); the rest show a dot.
-    private(set) var played: Set<String> = VoiceMessagePlayer.loadPlayed()
+    private(set) @Published var played: Set<String> = VoiceMessagePlayer.loadPlayed()
     /// A failure worded for a toast; the app model shows it.
-    @ObservationIgnored var onError: ((String) -> Void)?
+    var onError: ((String) -> Void)?
 
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var player: AVAudioPlayer?
+    private var task: Task<Void, Never>?
+    private var player: AVAudioPlayer?
     /// Plays a message while it is still being made.
-    @ObservationIgnored private var streamer: PCMPlayer?
-    @ObservationIgnored private let ending = Ending()
+    private var streamer: PCMPlayer?
+    private let ending = Ending()
 
     private static let sampleRate = 24_000
 
     /// Elapsed share of the playing message, 0…1, updated while it plays.
-    private(set) var fraction: Double = 0
-    @ObservationIgnored private var ticker: Task<Void, Never>?
+    private(set) @Published var fraction: Double = 0
+    private var ticker: Task<Void, Never>?
 
     func progress(of id: String) -> Double { current == id ? fraction : 0 }
 

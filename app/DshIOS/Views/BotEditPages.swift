@@ -74,7 +74,7 @@ struct BotTextPage: View {
 
 /// What the Bot may do without asking: DSH's permission presets.
 struct BotPermissionPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let botId: String
     @State private var saving: String?
     @State private var confirmingFullAccess = false
@@ -128,7 +128,7 @@ struct BotPermissionPage: View {
 
 /// A Bot's look: a photo of its own, or its colour behind its initial.
 struct BotAppearanceSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let botId: String
     @State private var photo: PhotosPickerItem?

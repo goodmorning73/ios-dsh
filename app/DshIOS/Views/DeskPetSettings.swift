@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 struct DeskPetSettingsPage: View {
     var onCreate: (() -> Void)?
     var onRevise: ((StoredDeskPet.CreationOrigin) -> Void)?
-    @Environment(AppModel.self) private var app
-    @State private var imports = DeskPetImports()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var imports = DeskPetImports()
     @State private var choosingFile = false
     @AppStorage(PetDefaults.standby) private var standbyEnabled = true
     @AppStorage(PetDefaults.enabled) private var enabled = PetDefaults.initiallyEnabled
@@ -165,7 +165,7 @@ struct DeskPetSettingsPage: View {
 /// one from there — open the right plaza in Safari, copy a cat's link or download a keyboard,
 /// come back and paste or pick the file. Each way ends on a preview before anything is installed.
 struct DeskPetWorkshopPage: View {
-    @State private var imports = DeskPetImports()
+    @StateObject private var imports = DeskPetImports()
     @State private var choosingFile = false
 
     /// The workshop is someone else's site with community uploads: said where the ways in are.
@@ -254,11 +254,11 @@ struct DeskPetWorkshopPage: View {
 /// Installing from a pasted link or a picked file: one at a time, each ending on a preview
 /// (workshop works) or straight in the gallery (a picture). Shared by both pages.
 @MainActor
-@Observable
-final class DeskPetImports {
-    private(set) var busy = false
-    var preview: DeskPetLibrary.ImportPreview?
-    @ObservationIgnored fileprivate var app: AppModel?
+
+final class DeskPetImports: ObservableObject {
+    private(set) @Published var busy = false
+    @Published var preview: DeskPetLibrary.ImportPreview?
+    fileprivate var app: AppModel?
 
     func paste(_ link: String) {
         run {
@@ -299,7 +299,7 @@ final class DeskPetImports {
 private struct DeskPetImportsModifier: ViewModifier {
     @Bindable var imports: DeskPetImports
     @Binding var choosingFile: Bool
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     func body(content: Content) -> some View {
         content

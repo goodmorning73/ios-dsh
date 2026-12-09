@@ -5,10 +5,10 @@ import SwiftUI
 /// and the account notices. At the bottom, in the thumb's reach just above the
 /// composer, the shell toast (S-128, one at a time, a newer one replaces it).
 struct ShellNotices: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.noticesHosted) private var hosted
     /// The window's bottom docks: where the page in front has its composer.
-    @Environment(BottomDocks.self) private var docks: BottomDocks?
+    @EnvironmentObject private var docks: BottomDocks: BottomDocks?
     /// The banner waits a moment so a quick reconnect never flashes it.
     @State private var showOffline = false
     /// The engine is away for plugin changes (`RecoveryState.pluginRestart`), not lost: kept for

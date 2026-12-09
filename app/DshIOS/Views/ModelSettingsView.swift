@@ -7,7 +7,7 @@ import SwiftUI
 /// the voice pages (语音输入, 朗读和语音消息, 语音通话), 生图 (dsh-image-gen) and the access mode new
 /// sessions start with.
 struct ModelSettingsPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var defaultModel: String?
     @State private var permissionOptions: [JSON] = []
     /// What new sessions start with until the user picks: the setting's value is empty then.

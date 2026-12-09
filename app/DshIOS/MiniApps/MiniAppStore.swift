@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Observation
+import Combine
 import WidgetKit
 import WebKit
 
@@ -111,16 +111,16 @@ struct MiniApp: Identifiable, Hashable {
 
 /// The apps in `~/apps`, newest first by when each was made. Opening or changing one doesn't move
 /// it: the grid keeps its order, as a home screen does.
-@MainActor @Observable
-final class MiniAppStore {
+@MainActor 
+final class MiniAppStore: ObservableObject {
     static let shared = MiniAppStore()
 
     /// Where the agent writes them.
     nonisolated static let enginePath = "/home/dsh/apps"
     nonisolated static var root: URL { EnginePaths.real(enginePath) }
 
-    private(set) var apps: [MiniApp] = []
-    private(set) var loaded = false
+    private(set) @Published var apps: [MiniApp] = []
+    private(set) @Published var loaded = false
 
     func refresh() {
         MiniAppExamples.install()

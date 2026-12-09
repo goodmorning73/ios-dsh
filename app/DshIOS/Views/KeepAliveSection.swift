@@ -9,7 +9,7 @@ import SwiftUI
 /// - 任务续跑 (iOS 26+, off by default): the system's continued-processing task, which only ever
 ///   runs for turns still going when the app leaves the screen.
 struct KeepAliveSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @AppStorage(BackgroundKeeper.onDemandKey) private var onDemand = true
     @AppStorage(BackgroundKeeper.enabledKey) private var silentAudio = true
     @AppStorage(BackgroundKeeper.continuedKey) private var continuedProcessing = false

@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 struct RemoteComposer: View {
     @Bindable var model: RemoteSessionModel
     let openOptions: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var focused: Bool

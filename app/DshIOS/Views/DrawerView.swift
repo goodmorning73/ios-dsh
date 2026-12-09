@@ -33,7 +33,7 @@ struct DrawerView: View {
         case conversation
     }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     let selection: String?
     /// Where a new conversation from the top button goes: the current session's workspace.
@@ -71,10 +71,10 @@ struct DrawerView: View {
     @State private var remoteHits: [String: String] = [:]
     @State private var remoteMore = false
     @State private var searching = false
-    @State private var phoneControl = PhoneControlService()
-    @State private var miniApps = MiniAppStore.shared
-    @State private var pin = MiniAppPin.shared
-    @State private var nowPlaying = NowPlaying.shared
+    @StateObject private var phoneControl = PhoneControlService()
+    @StateObject private var miniApps = MiniAppStore.shared
+    @StateObject private var pin = MiniAppPin.shared
+    @StateObject private var nowPlaying = NowPlaying.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var removingWorkspace: Workspace?
     @State private var showNewWorkspace = false

@@ -6,7 +6,7 @@ import SwiftUI
 /// is, and looks like it: the request is typed there, on this page, and sending it starts the
 /// conversation that makes the app.
 struct MiniAppsPage: View {
-    @State private var store = MiniAppStore.shared
+    @StateObject private var store = MiniAppStore.shared
     @State private var deleting: MiniApp?
     @State private var addingToHome: AddToHomeScreenSheet.Target?
     /// An app's sessions or permissions, from its menu.
@@ -217,7 +217,7 @@ struct MiniAppsPage: View {
 private struct MiniAppRequestBar: View {
     /// No app of the user's own yet: ideas over the bar, and the bar asks what they want.
     let first: Bool
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var text = ""
     @FocusState private var typing: Bool
 

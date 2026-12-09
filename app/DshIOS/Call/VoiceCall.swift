@@ -1,5 +1,5 @@
 import ActivityKit
-import Observation
+import Combine
 import SwiftUI
 import UIKit
 
@@ -76,16 +76,16 @@ struct CallVoice: Identifiable, Hashable {
 
 /// The call on screen or minimized, at most one at a time, and where it shows.
 @MainActor
-@Observable
-final class CallCenter {
+
+final class CallCenter: ObservableObject {
     static let shared = CallCenter()
 
-    private(set) var call: VoiceCall?
+    private(set) @Published var call: VoiceCall?
     /// Full screen; otherwise the bubble over the app.
-    private(set) var expanded = false
+    private(set) @Published var expanded = false
 
-    @ObservationIgnored private lazy var window = CallWindow()
-    @ObservationIgnored private lazy var bubble = CallBubbleWindow()
+    private lazy var window = CallWindow()
+    private lazy var bubble = CallBubbleWindow()
 
     private init() {}
 
@@ -156,13 +156,13 @@ final class CallCenter {
 /// The levels the call's face moves with, kept apart from the call so twenty updates a second
 /// redraw only the face.
 @MainActor
-@Observable
-final class CallLevels {
-    /// The microphone (the user) and the reply being heard (her), 0…1.
-    var input: Float = 0
-    var output: Float = 0
 
-    @ObservationIgnored private var sampler: Task<Void, Never>?
+final class CallLevels: ObservableObject {
+    /// The microphone (the user) and the reply being heard (her), 0…1.
+    @Published var input: Float = 0
+    @Published var output: Float = 0
+
+    private var sampler: Task<Void, Never>?
 
     func startSampling() {
         sampler?.cancel()
@@ -182,13 +182,13 @@ final class CallLevels {
     }
 
     /// When her sound last started, and when the last of it was heard.
-    @ObservationIgnored var soundStarted: Date?
-    @ObservationIgnored var lastSound: Date?
+    var soundStarted: Date?
+    var lastSound: Date?
     /// Her sound and the microphone while it plays, for the diagnostics: with the echo canceller
     /// working the microphone stays near the room's own quiet.
-    @ObservationIgnored private var stretch: (count: Int, output: Float, input: Float, peak: Float) = (0, 0, 0, 0)
+    private var stretch: (count: Int, output: Float, input: Float, peak: Float) = (0, 0, 0, 0)
     /// The microphone through her sound, a reading every 50 ms, for the diagnostics.
-    @ObservationIgnored private var stretchTrace: [Float] = []
+    private var stretchTrace: [Float] = []
 
     private func sample() {
         let now = Date()
@@ -214,8 +214,8 @@ final class CallLevels {
 /// the answer stops it and the turn behind it, and what was said is the next message. Every
 /// judgement of when a sentence ends is Volcengine's.
 @MainActor
-@Observable
-final class VoiceCall {
+
+final class VoiceCall: ObservableObject {
     enum Phase: Equatable {
         case connecting, listening, thinking, speaking
     }
@@ -233,65 +233,65 @@ final class VoiceCall {
     let title: String
     let levels = CallLevels()
 
-    private(set) var phase = Phase.connecting {
+    private(set) @Published var phase = Phase.connecting {
         didSet {
             guard phase != oldValue else { return }
             updateActivity()
         }
     }
-    private(set) var muted = false {
+    private(set) @Published var muted = false {
         didSet { if muted != oldValue { updateActivity() } }
     }
-    private(set) var speaker = true
+    private(set) @Published var speaker = true
     /// Headphones or a Bluetooth headset carry the sound: the speaker switch has no say.
-    private(set) var externalRoute = false
-    private(set) var startedAt: Date?
-    private(set) var endedAt: Date?
-    private(set) var notice: Notice?
+    private(set) @Published var externalRoute = false
+    private(set) @Published var startedAt: Date?
+    private(set) @Published var endedAt: Date?
+    private(set) @Published var notice: Notice?
     /// Why the call could not start or had to stop; the screen offers the settings.
-    private(set) var failure: String?
-    private(set) var ended = false
+    private(set) @Published var failure: String?
+    private(set) @Published var ended = false
     /// Why the call ended by itself, for the screen that says it ended.
-    private(set) var endReason: String?
+    private(set) @Published var endReason: String?
     /// Nobody has talked for a while: the call ends at this moment unless the user speaks or
     /// says to go on.
-    private(set) var idleDeadline: Date?
+    private(set) @Published var idleDeadline: Date?
     /// She has asked whether anyone is there; once she is done asking, the wait for an answer starts.
-    @ObservationIgnored private var askedIfThere = false
+    private var askedIfThere = false
 
-    @ObservationIgnored let app: AppModel
-    @ObservationIgnored private var session: SessionModel?
-    @ObservationIgnored private var audio: CallAudio?
-    @ObservationIgnored private var recognizer: CallRecognizer?
-    @ObservationIgnored private var synthesizer: (any CallSpeechSynthesizer)?
-    @ObservationIgnored private var renewal: Task<Void, Never>?
-    @ObservationIgnored private var reconnectNotice: Task<Void, Never>?
-    @ObservationIgnored private var noticeExpiry: Task<Void, Never>?
-    @ObservationIgnored private var watchdog: Task<Void, Never>?
-    @ObservationIgnored private var idleWatch: Task<Void, Never>?
+    let app: AppModel
+    private var session: SessionModel?
+    private var audio: CallAudio?
+    private var recognizer: CallRecognizer?
+    private var synthesizer: (any CallSpeechSynthesizer)?
+    private var renewal: Task<Void, Never>?
+    private var reconnectNotice: Task<Void, Never>?
+    private var noticeExpiry: Task<Void, Never>?
+    private var watchdog: Task<Void, Never>?
+    private var idleWatch: Task<Void, Never>?
     /// The last time the user was heard, or did something, or she was busy.
-    @ObservationIgnored private var lastActivity = Date()
+    private var lastActivity = Date()
     /// The system has the audio (a phone call, Siri, an alarm): nothing is heard or played.
-    @ObservationIgnored private var pausedBySystem = false
+    private var pausedBySystem = false
     /// What the user is saying, or said last (for the diagnostics).
-    @ObservationIgnored private var heard = ""
+    private var heard = ""
 
     /// A message went out; its turn has not started yet.
-    @ObservationIgnored private var armed = false
+    private var armed = false
     /// The turn answering the last message is running: its text is spoken.
-    @ObservationIgnored private var inTurn = false
+    private var inTurn = false
     /// The reply being spoken (`CallSynthesizer`), and whether all of it has been made.
-    @ObservationIgnored private var reply: Int?
-    @ObservationIgnored private var replyMade = false
+    private var reply: Int?
+    private var replyMade = false
     /// Sentences of the reply in the order they are made, with their sound still to be heard.
-    @ObservationIgnored private var sentence = 0
-    @ObservationIgnored private var unheard: [Int: Int] = [:]
+    private var sentence = 0
+    private var unheard: [Int: Int] = [:]
     /// The conversation so far, for recognition's context.
-    @ObservationIgnored private var lastUserText = ""
-    @ObservationIgnored private var replyText = ""
-    @ObservationIgnored private var speakable = SpeakableStream()
+    private var lastUserText = ""
+    private var replyText = ""
+    private var speakable = SpeakableStream()
     /// The model asked to hang up (`end-call`).
-    @ObservationIgnored private var farewell = CallFarewell()
+    private var farewell = CallFarewell()
 
     init(sessionId: String, botId: String?, title: String, app: AppModel) {
         self.sessionId = sessionId
@@ -455,8 +455,8 @@ final class VoiceCall {
 
     // MARK: Live Activity
 
-    @ObservationIgnored private var activity: Activity<CallActivityAttributes>?
-    @ObservationIgnored private var shownState: CallActivityAttributes.ContentState?
+    private var activity: Activity<CallActivityAttributes>?
+    private var shownState: CallActivityAttributes.ContentState?
 
     /// The call on the lock screen and in the Dynamic Island, with 静音 and 结束 that reach it here.
     private func startActivity() {
@@ -488,7 +488,7 @@ final class VoiceCall {
         let size: CGFloat = 44
         let face: AnyView
         if let bot {
-            face = AnyView(BotAvatar(bot: bot, size: size).environment(app))
+            face = AnyView(BotAvatar(bot: bot, size: size).environmentObject(app))
         } else {
             face = AnyView(Image("LaunchMark").resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle()))
         }

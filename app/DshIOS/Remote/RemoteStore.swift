@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import UIKit
 
 /// The login a QR code on Agents Anywhere's web or desktop app carries.
@@ -30,8 +30,8 @@ struct RemoteLoginCode: Hashable {
 /// One for the app: it does not depend on the phone's own engine, so an engine restart (which
 /// brings a new `AppModel`) leaves the account, its connection and the open sessions as they are.
 @MainActor
-@Observable
-final class RemoteStore {
+
+final class RemoteStore: ObservableObject {
     static let shared = RemoteStore()
 
     /// A remote session in the shell's one selection: `remote:<id>` beside the engine's own ids.
@@ -52,42 +52,42 @@ final class RemoteStore {
         static let app = URL(string: "https://apps.apple.com/app/agents-anywhere/id6787125178")!
     }
 
-    private(set) var account: RemoteCredentials?
-    private(set) var devices: [RemoteDevice] = []
-    private(set) var projects: [RemoteProject] = []
-    private(set) var agents: [RemoteAgent] = []
-    private(set) var sessions: [String: RemoteSession] = [:]
+    private(set) @Published var account: RemoteCredentials?
+    private(set) @Published var devices: [RemoteDevice] = []
+    private(set) @Published var projects: [RemoteProject] = []
+    private(set) @Published var agents: [RemoteAgent] = []
+    private(set) @Published var sessions: [String: RemoteSession] = [:]
     /// What the sidebar draws from, kept ready: sessions in list order (pinned, then most recent),
     /// the archived ones apart, and devices and projects by id. A redraw then sorts and searches nothing.
-    private(set) var active: [RemoteSession] = []
-    private(set) var archivedSessions: [RemoteSession] = []
-    private var deviceIndex: [String: RemoteDevice] = [:]
-    private var projectIndex: [String: RemoteProject] = [:]
+    private(set) @Published var active: [RemoteSession] = []
+    private(set) @Published var archivedSessions: [RemoteSession] = []
+    private @Published var deviceIndex: [String: RemoteDevice] = [:]
+    private @Published var projectIndex: [String: RemoteProject] = [:]
     /// What each followed session that waits is asking, read as it starts to wait: the lock
     /// screen and the widgets say it, and an approval can be answered from there.
-    private(set) var requests: [String: RemoteNotice] = [:]
+    private(set) @Published var requests: [String: RemoteNotice] = [:]
     /// Sessions whose computer was taken off the account while they were known here: a
     /// conversation open on one has nothing behind it any more, and closes.
-    private(set) var departed: Set<String> = []
+    private(set) @Published var departed: Set<String> = []
     /// The list has been read at least once since signing in.
-    private(set) var loaded = false
+    private(set) @Published var loaded = false
     /// The list is being followed live.
-    private(set) var connected = false
+    private(set) @Published var connected = false
     /// Why the list could not be read, while that lasts.
-    private(set) var problem: String?
+    private(set) @Published var problem: String?
     /// The server ended the sign-in; shown once, then cleared.
-    var expired = false
+    @Published var expired = false
 
-    @ObservationIgnored private(set) var client: RemoteClient?
-    @ObservationIgnored private var follow: Task<Void, Never>?
+    private(set) var client: RemoteClient?
+    private var follow: Task<Void, Never>?
     /// The sessions that have been opened (`SessionKeeper`, as for local conversations): opened
     /// again, one shows at once what it held and only has to catch up.
-    @ObservationIgnored private let kept = SessionKeeper<RemoteSessionModel>()
-    @ObservationIgnored private var inFront = true
+    private let kept = SessionKeeper<RemoteSessionModel>()
+    private var inFront = true
     /// The state of the session each request was read at; a later one is read again.
-    @ObservationIgnored private var requestSeq: [String: Int] = [:]
-    @ObservationIgnored private var requestReads: Set<String> = []
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    private var requestSeq: [String: Int] = [:]
+    private var requestReads: Set<String> = []
+    private var observers: [NSObjectProtocol] = []
 
     var signedIn: Bool { account != nil }
 

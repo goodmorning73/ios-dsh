@@ -19,7 +19,7 @@ extension View {
 private struct ImagePasteModifier: ViewModifier {
     let focused: Bool
     let composer: ComposerModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @AppStorage(PetDefaults.enabled) private var deskPetEnabled = PetDefaults.initiallyEnabled
     @State private var petInput: UITextView?
 

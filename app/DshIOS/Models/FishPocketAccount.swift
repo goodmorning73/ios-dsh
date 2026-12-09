@@ -1,7 +1,7 @@
 import AuthenticationServices
 import CryptoKit
 import Foundation
-import Observation
+import Combine
 import Security
 import StoreKit
 import UIKit
@@ -89,8 +89,8 @@ struct FishPocketPlan: Identifiable {
 /// to the Fish Pocket API. The engine gets the runtime key alone, through the
 /// credentials service, as it gets a DeepSeek API key.
 @MainActor
-@Observable
-final class FishPocketAccount {
+
+final class FishPocketAccount: ObservableObject {
     private enum Stored {
         static let session = "session"
         static let refresh = "refresh"
@@ -127,66 +127,66 @@ final class FishPocketAccount {
         }
     }
 
-    @ObservationIgnored private let engine: EngineClient
-    @ObservationIgnored private let http: FishPocketHTTP?
+    private let engine: EngineClient
+    private let http: FishPocketHTTP?
 
-    private(set) var signedIn: Bool
-    private(set) var user: User?
+    private(set) @Published var signedIn: Bool
+    private(set) @Published var user: User?
     /// Spendable credits; nil until read.
-    private(set) var balance: Int?
+    private(set) @Published var balance: Int?
     /// The part of the balance that expires soonest (invite rewards, a subscription month), when any does within a year.
-    private(set) var expiring: (credits: Int, date: Date)?
+    private(set) @Published var expiring: (credits: Int, date: Date)?
     /// Invites, once read; nil while the service has them off.
-    private(set) var invites: FishPocketInvites?
+    private(set) @Published var invites: FishPocketInvites?
     /// The service has invites switched off (or has none): the entry is hidden and an open page says so.
-    private(set) var invitesOff = false
+    private(set) @Published var invitesOff = false
     /// The server credits this account's sandbox purchases.
-    private(set) var sandboxPurchases = false
+    private(set) @Published var sandboxPurchases = false
     /// Whether the service takes invite codes, asked before signing in (`GET /v1/invites/status`).
-    private(set) var invitesOpen = false
+    private(set) @Published var invitesOpen = false
     /// A friend's code typed while signing in, entered for the account once it is in.
-    var signInInviteCode = ""
+    @Published var signInInviteCode = ""
     /// The box under the sign-in buttons agreeing to the user agreement and the privacy policy:
     /// unticked each time signing in is offered, and the mainland edition signs in only once it is ticked.
-    var signInAgreed = false
+    @Published var signInAgreed = false
     /// Signing in waits for the box above.
     var signInConsentMissing: Bool { Edition.isMainland && !signInAgreed }
     /// A code typed while signing in that did not go in: the invite page starts with it.
-    var inviteDraft: String?
-    private(set) var packs: [FishPocketPack] = []
-    private(set) var packsFailed = false
+    @Published var inviteDraft: String?
+    private(set) @Published var packs: [FishPocketPack] = []
+    private(set) @Published var packsFailed = false
     /// Subscriptions on sale; none while the service sells none.
-    private(set) var plans: [FishPocketPlan] = []
+    private(set) @Published var plans: [FishPocketPlan] = []
     /// The account's subscription, current or lapsed; nil without one.
-    private(set) var subscription: FishPocketSubscription?
+    private(set) @Published var subscription: FishPocketSubscription?
     /// What purchases carry so the App Store's notices about them name this account, even
     /// before the app has redeemed them (a renewal while the app is closed). Nil from an older service.
-    private(set) var appAccountToken: UUID?
+    private(set) @Published var appAccountToken: UUID?
     /// Restoring purchases.
-    private(set) var restoring = false
+    private(set) @Published var restoring = false
     /// The chat models this app is offered and what one credit buys of each, as the server states
     /// them with the packs; empty until read.
-    private(set) var chatRates: [FishPocketChatRate] = []
+    private(set) @Published var chatRates: [FishPocketChatRate] = []
     /// A purchase in progress (a pack or a subscription).
-    private(set) var purchasing: String?
+    private(set) @Published var purchasing: String?
     /// The packs, about buying more: opened from a conversation's out-of-balance card.
-    var quotaPrompt = false
+    @Published var quotaPrompt = false
     /// The service wants a phone number on this account before it spends credits in this app
     /// (`phoneRequired` of `GET /v1/me` and the sign-in replies). Buying, signing out and deleting
     /// the account are never held up by it.
-    private(set) var phoneRequired = false
+    private(set) @Published var phoneRequired = false
     /// The binding page over the app: a conversation's card, or once after an update.
-    var phonePrompt = false
-    var toast: String?
+    @Published var phonePrompt = false
+    @Published var toast: String?
     /// The App Store's subscription page covers the app: a toast waits for it to close.
-    var toastHeld = false
+    @Published var toastHeld = false
     /// This device's runtime key changed (issued, replaced, or gone on signing out).
-    @ObservationIgnored var onRuntimeKeyChange: (() -> Void)?
+    var onRuntimeKeyChange: (() -> Void)?
 
-    @ObservationIgnored private var transactionTask: Task<Void, Never>?
-    @ObservationIgnored private var refreshing: Task<String?, Never>?
+    private var transactionTask: Task<Void, Never>?
+    private var refreshing: Task<String?, Never>?
     /// Transactions being redeemed: `Transaction.updates` and `.unfinished` both deliver them at launch.
-    @ObservationIgnored private var redeeming: Set<UInt64> = []
+    private var redeeming: Set<UInt64> = []
 
     init(engine: EngineClient) {
         self.engine = engine
@@ -610,7 +610,7 @@ final class FishPocketAccount {
     /// Whether phone sign-in is offered beside Sign in with Apple. The service decides, so it can
     /// be closed and opened again without an update; until it says so (or when it cannot be
     /// reached) there is none. Closed, it still lets App Review's demo number through.
-    private(set) var phoneSignIn = false
+    private(set) @Published var phoneSignIn = false
 
     func loadSignInOptions() async {
         guard let http else { return }
@@ -624,19 +624,19 @@ final class FishPocketAccount {
     /// Whether the 探索 tab shows 实物小店, the link to the goods sold on Chinese shopping platforms.
     /// The service decides (`GET /v1/app/options`), so the row comes and goes without an update;
     /// remembered so it is there from the first frame. Builds without the service never show it.
-    private(set) var shopEntry = UserDefaults.standard.bool(forKey: FishPocketAccount.shopEntryKey)
+    private(set) @Published var shopEntry = UserDefaults.standard.bool(forKey: FishPocketAccount.shopEntryKey)
     private static let shopEntryKey = "fishPocketShopEntry"
 
     /// The filing details 关于 shows, and the address complaints go to: the service sends them to the
     /// mainland edition only (by the bundle each call names), so a number is added or changed without an
     /// update. Remembered, so 关于 has them offline; nil until the service has sent them.
-    private(set) var filings = FishPocketAccount.remembered(AppFilings.self, FishPocketAccount.filingsKey)
-    private(set) var complaints = FishPocketAccount.remembered(AppComplaints.self, FishPocketAccount.complaintsKey)
+    private(set) @Published var filings = FishPocketAccount.remembered(AppFilings.self, FishPocketAccount.filingsKey)
+    private(set) @Published var complaints = FishPocketAccount.remembered(AppComplaints.self, FishPocketAccount.complaintsKey)
     private static let filingsKey = "fishPocketFilings"
     private static let complaintsKey = "fishPocketComplaints"
 
     /// The service's notice, while it sends one; shown once (`takeNotice`). The mainland edition only.
-    private(set) var notice: AppNotice?
+    private(set) @Published var notice: AppNotice?
     /// The notices already shown, newest last, so each comes up once however often it is sent.
     private static let noticesSeenKey = "fishPocketNoticesSeen"
 

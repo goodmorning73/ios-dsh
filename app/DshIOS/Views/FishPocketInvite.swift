@@ -3,7 +3,7 @@ import SwiftUI
 /// Fish Pocket 账号 → 邀请好友: this account's invite code to share, and a place to enter a friend's.
 /// The rules and amounts are the service's: the page shows what `GET /v1/invites` returns.
 struct FishPocketInvitePage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.systemLists) private var systemLists
     @State private var entry = ""
     @State private var redeeming = false

@@ -9,7 +9,7 @@ import SwiftUI
 /// (`prefs.defaultBotPreset`, 0.4.7): a create that names none takes it, and one that has since
 /// gone or broken is skipped for DS Bot's default.
 struct BotPresetPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// nil: the preset for new Bots.
     var botId: String?
     @State private var answer: JSON = .null
@@ -148,7 +148,7 @@ struct BotPresetPage: View {
 /// as it cannot tell where a command writes. Picked from the folders the working folder is
 /// picked from; a private Bot has none.
 struct BotExtraFoldersSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let target: BotScheduleTarget
     /// ds-bot's `folders`: `{team, folders: [{path, title}], picker}`.
     let folders: JSON
@@ -245,7 +245,7 @@ struct BotExtraFoldersSection: View {
 /// A group's picture of its own, drawn instead of its members (`avatar.image`): a photo, or one
 /// from the team's library of photos used before. Without one the group shows its members.
 struct RoomAvatarSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let roomId: String
     @State private var photo: PhotosPickerItem?

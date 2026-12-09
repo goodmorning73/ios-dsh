@@ -11,7 +11,7 @@ struct ConnectorOfferCard: View {
     let callId: String
     /// `{kind: "connector", id, name, purpose?}`.
     let card: JSON
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.sessionModel) private var model
     @Environment(\.conversationActions) private var actions
     @State private var open = false

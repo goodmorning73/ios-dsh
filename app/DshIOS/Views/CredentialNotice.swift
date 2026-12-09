@@ -8,7 +8,7 @@ struct CredentialNotice: View {
     /// The provider's refusal in its own words; nil when the key never reached it.
     let reason: String?
     let model: SessionModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     /// Some provider can answer now; nil until asked.
     @State private var ready: Bool?
 

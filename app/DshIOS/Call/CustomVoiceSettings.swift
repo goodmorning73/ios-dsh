@@ -9,8 +9,8 @@ struct CustomVoiceSection: View {
     /// What the sample line says it is for.
     var purpose: VoicePreview.Purpose = .call
     let select: (CallVoice) -> Void
-    @State private var custom = CustomVoices.shared
-    @State private var speech = VolcSpeech.shared
+    @StateObject private var custom = CustomVoices.shared
+    @StateObject private var speech = VolcSpeech.shared
     @State private var renaming: CallVoice?
     @State private var name = ""
 
@@ -73,7 +73,7 @@ struct CustomVoiceEditorPage: View {
     /// The voice saved: picked where the list is.
     let added: (CallVoice) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var preview = VoicePreview.shared
+    @StateObject private var preview = VoicePreview.shared
     @State private var name = ""
     @State private var speaker = ""
     @State private var resource = CustomVoiceResource.clone2

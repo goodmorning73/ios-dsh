@@ -68,13 +68,13 @@ struct MiniAppScreen: View {
     let app: MiniApp
     /// Full screen; nil in the tab the app is pinned to (`MiniAppPin`), which has no close button.
     let close: (() -> Void)?
-    @State private var page = MiniAppPage()
+    @StateObject private var page = MiniAppPage()
     /// The published copy is in place (made now the first time, or after the agent changed it).
     @State private var ready = false
     @State private var addingToHome = false
     @State private var showing: Sheet?
     /// What Mini Apps are, agreed to before the first one runs (`MiniAppNotice`).
-    @State private var notice = MiniAppNotice.shared
+    @StateObject private var notice = MiniAppNotice.shared
 
     private enum Sheet: String, Identifiable {
         case sessions, permissions
@@ -249,7 +249,7 @@ struct MiniAppScreen: View {
 /// 固定到 Tab 栏 or 从 Tab 栏移除, in the app's menus. Pinning another app takes the place of the one pinned.
 struct MiniAppPinButton: View {
     let app: MiniApp
-    @State private var pin = MiniAppPin.shared
+    @StateObject private var pin = MiniAppPin.shared
 
     private var inSidebar: Bool { pinsToSidebar }
 
@@ -275,7 +275,7 @@ struct MiniAppPinButton: View {
 /// pinned already is replaced only once the person says so.
 struct MiniAppPinToggle: View {
     let app: MiniApp
-    @State private var pin = MiniAppPin.shared
+    @StateObject private var pin = MiniAppPin.shared
     @State private var replacing: MiniApp?
 
     var body: some View {
@@ -314,23 +314,23 @@ struct MiniAppPinToggle: View {
 }
 
 /// What the page reported, and a way to reload it.
-@MainActor @Observable
-final class MiniAppPage {
+@MainActor 
+final class MiniAppPage: ObservableObject {
     /// The latest error, shown until dismissed; nil once the user closes the banner.
-    var error: String?
+    @Published var error: String?
     /// The page has loaded (the launch screen goes).
-    var loaded = false
+    @Published var loaded = false
     /// The page's own background, as WebKit reads it: what shows beside the page where it keeps
     /// clear of the screen's edges (a phone on its side, iPhone Duo's column of system buttons).
-    var backdrop: Color?
+    @Published var backdrop: Color?
     /// Every error since the page loaded, for the agent.
-    private(set) var errors: [String] = []
+    private(set) @Published var errors: [String] = []
     /// A capability the app wants, on the card until the user answers.
-    var ask: MiniAppPermissionAsk?
+    @Published var ask: MiniAppPermissionAsk?
     /// Apple Music's subscription offer (`fishpocket.music.subscribe`), up until closed.
-    var musicOffer = false
-    @ObservationIgnored var musicOfferClosed: (() -> Void)?
-    @ObservationIgnored weak var webView: WKWebView?
+    @Published var musicOffer = false
+    var musicOfferClosed: (() -> Void)?
+    weak var webView: WKWebView?
 
     func report(_ message: String) {
         guard !errors.contains(message) else { return }
@@ -350,7 +350,7 @@ final class MiniAppPage {
         if on { ScreenAwake.hold(screenHolder) } else { ScreenAwake.release(screenHolder) }
     }
 
-    @ObservationIgnored private let screenHolder = "miniapp-\(UUID().uuidString)"
+    private let screenHolder = "miniapp-\(UUID().uuidString)"
 }
 
 /// The app's page in a web view of its own: its own storage, nothing of the user's sign-ins,
