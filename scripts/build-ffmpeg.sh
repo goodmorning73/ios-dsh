@@ -45,8 +45,8 @@ components=(
 
 # slice  sdk  minimum-version flag
 slices=(
-  "ios-arm64 iphoneos -miphoneos-version-min=17.0"
-  "ios-arm64-simulator iphonesimulator -mios-simulator-version-min=17.0"
+  "ios-arm64 iphoneos -miphoneos-version-min=16.4"
+  "ios-arm64-simulator iphonesimulator -mios-simulator-version-min=16.4"
 )
 frameworks=()
 for entry in "${slices[@]}"; do
@@ -106,7 +106,7 @@ for entry in "${slices[@]}"; do
   /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string io.github.imsai-sh.fish-pocket.ffmpeg" \
     -c "Add :CFBundleName string FFmpeg" -c "Add :CFBundleExecutable string FFmpeg" \
     -c "Add :CFBundlePackageType string FMWK" -c "Add :CFBundleShortVersionString string $version" \
-    -c "Add :CFBundleVersion string $version" -c "Add :MinimumOSVersion string 17.0" \
+    -c "Add :CFBundleVersion string $version" -c "Add :MinimumOSVersion string 16.4" \
     -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $platform" "$plist" >/dev/null
   # LGPL: the licence travels with the library.
   cp "$src/COPYING.LGPLv2.1" "$out/FFmpeg.framework/LICENSE"
