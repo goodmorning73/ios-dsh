@@ -69,9 +69,21 @@ struct WorkbenchCommands: Equatable {
 }
 
 extension FocusedValues {
-    @Entry var windowCommands: WindowCommands?
-    @Entry var workbenchCommands: WorkbenchCommands?
+    var windowCommands: WindowCommands? {
+        get { self[FPwindowCommandsKey.self] }
+        set { self[FPwindowCommandsKey.self] = $0 }
+    }
+    var workbenchCommands: WorkbenchCommands? {
+        get { self[FPworkbenchCommandsKey.self] }
+        set { self[FPworkbenchCommandsKey.self] = $0 }
+    }
 }
+    private struct FPwindowCommandsKey: FocusedValueKey {
+        static let defaultValue: WindowCommands? = nil
+    }
+    private struct FPworkbenchCommandsKey: FocusedValueKey {
+        static let defaultValue: WorkbenchCommands? = nil
+    }
 
 /// The keys follow macOS habits (⌘N, ⌘,) and the desktop client's where it has one.
 struct ShellCommands: Commands {

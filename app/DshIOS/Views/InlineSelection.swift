@@ -113,12 +113,30 @@ final class InlineSelection {
 
 extension EnvironmentValues {
     /// The timeline's, where messages can be picked from in place; nil elsewhere.
-    @Entry var inlineSelection: InlineSelection?
+    var inlineSelection: InlineSelection? {
+        get { self[FPinlineSelectionKey.self] }
+        set { self[FPinlineSelectionKey.self] = $0 }
+    }
     /// The message the text below belongs to (`InlineSelection`).
-    @Entry var selectionGroup: String?
+    var selectionGroup: String? {
+        get { self[FPselectionGroupKey.self] }
+        set { self[FPselectionGroupKey.self] = $0 }
+    }
     /// The block of a reply being picked from, which its runs of text say where they are to (`pickedBlock`).
-    @Entry var pickedRuns: PickedRuns?
+    var pickedRuns: PickedRuns? {
+        get { self[FPpickedRunsKey.self] }
+        set { self[FPpickedRunsKey.self] = $0 }
+    }
 }
+    private struct FPinlineSelectionKey: EnvironmentKey {
+        static let defaultValue: InlineSelection? = nil
+    }
+    private struct FPselectionGroupKey: EnvironmentKey {
+        static let defaultValue: String? = nil
+    }
+    private struct FPpickedRunsKey: EnvironmentKey {
+        static let defaultValue: PickedRuns? = nil
+    }
 
 /// Whether the message this view belongs to is being picked from: its long-press menu steps
 /// aside meanwhile, the long press being the text view's.

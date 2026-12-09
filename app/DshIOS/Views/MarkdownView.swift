@@ -361,11 +361,29 @@ struct FileLinkScope: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var fileLinkScope: FileLinkScope?
-    @Entry var fileMentions: [String: String] = [:]
+    var fileLinkScope: FileLinkScope? {
+        get { self[FPfileLinkScopeKey.self] }
+        set { self[FPfileLinkScopeKey.self] = $0 }
+    }
+    var fileMentions: [String: String] {
+        get { self[FPfileMentionsKey.self] }
+        set { self[FPfileMentionsKey.self] = $0 }
+    }
     /// Drawn into a picture (「分享为图片」): nothing scrolls or folds away, and nothing is there to tap.
-    @Entry var drawnAsPicture = false
+    var drawnAsPicture: Bool {
+        get { self[FPdrawnAsPictureKey.self] }
+        set { self[FPdrawnAsPictureKey.self] = $0 }
+    }
 }
+    private struct FPfileLinkScopeKey: EnvironmentKey {
+        static let defaultValue: FileLinkScope? = nil
+    }
+    private struct FPfileMentionsKey: EnvironmentKey {
+        static let defaultValue: [String: String] = [:]
+    }
+    private struct FPdrawnAsPictureKey: EnvironmentKey {
+        static let defaultValue: Bool = false
+    }
 
 /// Where a conversation's web links open: its own browser (S-87), the page the agent drives too.
 struct BrowserLinks: Equatable {
@@ -379,8 +397,14 @@ struct BrowserLinks: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var browserLinks: BrowserLinks?
+    var browserLinks: BrowserLinks? {
+        get { self[FPbrowserLinksKey.self] }
+        set { self[FPbrowserLinksKey.self] = $0 }
+    }
 }
+    private struct FPbrowserLinksKey: EnvironmentKey {
+        static let defaultValue: BrowserLinks? = nil
+    }
 
 /// Opens links tapped in replies the way the Web UI's chat does (C-23). In a
 /// conversation, web links open in its own browser, as the Web UI's sidebar

@@ -4,8 +4,14 @@ import UniformTypeIdentifiers
 
 extension EnvironmentValues {
     /// The open conversation, for rows that read its attachments (images) or act on it.
-    @Entry var sessionModel: SessionModel?
+    var sessionModel: SessionModel? {
+        get { self[FPsessionModelKey.self] }
+        set { self[FPsessionModelKey.self] = $0 }
+    }
 }
+    private struct FPsessionModelKey: EnvironmentKey {
+        static let defaultValue: SessionModel? = nil
+    }
 
 /// Images of one message (C-26): a single image keeps its shape with the long side at
 /// 240 (aspect clamped to 1:4…4:1), several show as 64 pt squares. Tap for the viewer.

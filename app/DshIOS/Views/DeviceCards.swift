@@ -50,8 +50,14 @@ struct DeviceCardsOfTurn: ViewModifier {
 
 extension EnvironmentValues {
     /// Cards of a turn a later or a weightier one made needless (`DeviceOutcome.hidden`).
-    @Entry var hiddenDeviceCards: Set<String> = []
+    var hiddenDeviceCards: Set<String> {
+        get { self[FPhiddenDeviceCardsKey.self] }
+        set { self[FPhiddenDeviceCardsKey.self] = $0 }
+    }
 }
+    private struct FPhiddenDeviceCardsKey: EnvironmentKey {
+        static let defaultValue: Set<String> = []
+    }
 
 extension SessionModel {
     /// Whether the call is in the conversation's latest turn: nothing the user or an automation

@@ -263,3 +263,17 @@ enum FPMicPermission {
         }
     }
 }
+
+// MARK: - hoverEffect / contentShape(style:)（iOS 17）：16 直通。HoverEffect 类型本身 16.0 就有。
+public struct FPContentShapeStyle {
+    public static let hoverEffect = FPContentShapeStyle()
+    public static let interactive = FPContentShapeStyle()
+}
+extension View {
+    func contentShape<S: Shape>(_ shape: S, style: FPContentShapeStyle) -> some View { contentShape(shape) }
+    func hoverEffect(_ effect: HoverEffect = .automatic, options: FPHoverEffectOptions? = nil) -> some View { self }
+}
+public struct FPHoverEffectOptions: OptionSet {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+}

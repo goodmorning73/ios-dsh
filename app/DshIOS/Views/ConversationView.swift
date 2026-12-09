@@ -240,7 +240,7 @@ struct ConversationView: View {
             // A moment later, not at once: the keyboard going moves the rows, and a link under the
             // finger would lose the tap; it opens first, and the keyboard goes after.
             // A tap off the text picked from in place lets it go.
-            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tap in
+            .simultaneousGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onEnded { tap in
                 inlineSelection.tapped(at: tap.location)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { if !inlineSelection.isActive { dismissKeyboard() } }
             })
@@ -949,20 +949,50 @@ struct TimelineScroll: Equatable {
 
 extension EnvironmentValues {
     /// Set by the split view: what a conversation in its detail can do with the sidebar.
-    @Entry var splitSidebar = SplitSidebar()
+    var splitSidebar: SplitSidebar {
+        get { self[FPsplitSidebarKey.self] }
+        set { self[FPsplitSidebarKey.self] = $0 }
+    }
     /// A conversation pushed onto a tab's stack on iPhone Duo (a Bot's chat, a group): no
     /// inspector, and the workbench comes up as a sheet. Open, the Duo keeps a column at its
     /// trailing edge for the system's controls, and there an inspector on a pushed page keeps the
     /// push from showing at all (the path takes it, the list stays on screen, a link to it reports
     /// no destination); the workbench beside it, with stacks of its own, takes the page away too.
-    @Entry var workbenchInSheet = false
+    var workbenchInSheet: Bool {
+        get { self[FPworkbenchInSheetKey.self] }
+        set { self[FPworkbenchInSheetKey.self] = $0 }
+    }
     /// iPhone Duo: the conversations with the workbench open, kept above the tab view a fold makes
     /// again (`OpenWorkbenches`). Nil elsewhere.
-    @Entry var openWorkbenches: OpenWorkbenches?
-    @Entry var timelineScroll = TimelineScroll()
+    var openWorkbenches: OpenWorkbenches? {
+        get { self[FPopenWorkbenchesKey.self] }
+        set { self[FPopenWorkbenchesKey.self] = $0 }
+    }
+    var timelineScroll: TimelineScroll {
+        get { self[FPtimelineScrollKey.self] }
+        set { self[FPtimelineScrollKey.self] = $0 }
+    }
     /// The user's own messages in a Bot's chat, in the Bot's colour; nil keeps the plain bubble.
-    @Entry var userBubbleTint: BubbleTint?
+    var userBubbleTint: BubbleTint? {
+        get { self[FPuserBubbleTintKey.self] }
+        set { self[FPuserBubbleTintKey.self] = $0 }
+    }
 }
+    private struct FPsplitSidebarKey: EnvironmentKey {
+        static let defaultValue: SplitSidebar = SplitSidebar()
+    }
+    private struct FPworkbenchInSheetKey: EnvironmentKey {
+        static let defaultValue: Bool = false
+    }
+    private struct FPopenWorkbenchesKey: EnvironmentKey {
+        static let defaultValue: OpenWorkbenches? = nil
+    }
+    private struct FPtimelineScrollKey: EnvironmentKey {
+        static let defaultValue: TimelineScroll = TimelineScroll()
+    }
+    private struct FPuserBubbleTintKey: EnvironmentKey {
+        static let defaultValue: BubbleTint? = nil
+    }
 
 /// iPhone Duo folded or opened makes its tab view again (`MainView.tabLayout`), and every page in
 /// it: the workbench, open or not as a state of the conversation's page, was closed by the fold.
@@ -1099,8 +1129,14 @@ enum TimelineDetail: Identifiable {
 }
 
 extension EnvironmentValues {
-    @Entry var conversationActions = ConversationActions()
+    var conversationActions: ConversationActions {
+        get { self[FPconversationActionsKey.self] }
+        set { self[FPconversationActionsKey.self] = $0 }
+    }
 }
+    private struct FPconversationActionsKey: EnvironmentKey {
+        static let defaultValue: ConversationActions = ConversationActions()
+    }
 
 extension SessionModel {
     /// The tool call an approval is about, to show its command or path.

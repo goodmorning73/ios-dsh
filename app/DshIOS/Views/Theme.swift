@@ -139,8 +139,14 @@ extension EnvironmentValues {
     /// 设置 and the pages under it wear the system's own list look: its background and separators.
     /// Set on the settings stack and on the sheets that open one of its pages directly; every other
     /// screen keeps the monochrome look.
-    @Entry var systemLists = false
+    var systemLists: Bool {
+        get { self[FPsystemListsKey.self] }
+        set { self[FPsystemListsKey.self] = $0 }
+    }
 }
+    private struct FPsystemListsKey: EnvironmentKey {
+        static let defaultValue: Bool = false
+    }
 
 /// Every switch in the app: the system's, in its green. Left to the page's ink tint, the track is
 /// black, and in the dark white under the white knob: one white block, on or off hard to tell.

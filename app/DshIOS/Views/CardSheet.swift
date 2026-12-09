@@ -31,8 +31,14 @@ final class CardSheetSizing {
 }
 
 extension EnvironmentValues {
-    @Entry var cardSheetSizing: CardSheetSizing?
+    var cardSheetSizing: CardSheetSizing? {
+        get { self[FPcardSheetSizingKey.self] }
+        set { self[FPcardSheetSizingKey.self] = $0 }
+    }
 }
+    private struct FPcardSheetSizingKey: EnvironmentKey {
+        static let defaultValue: CardSheetSizing? = nil
+    }
 
 @MainActor
 private enum CardSheet {

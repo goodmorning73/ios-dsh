@@ -16,8 +16,14 @@ final class DeskPetTouches: ObservableObject, FPPublishesChanges {
 }
 
 extension EnvironmentValues {
-    @Entry var deskPetTouches: DeskPetTouches? = nil
+    var deskPetTouches: DeskPetTouches? {
+        get { self[FPdeskPetTouchesKey.self] }
+        set { self[FPdeskPetTouchesKey.self] = $0 }
+    }
 }
+    private struct FPdeskPetTouchesKey: EnvironmentKey {
+        static let defaultValue: DeskPetTouches? = nil
+    }
 
 /// Watch touches without changing the response of buttons, scrolling, or pet dragging.
 struct DeskPetTouchTracking: ViewModifier {

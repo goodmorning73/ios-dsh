@@ -87,7 +87,7 @@ struct RemoteConversationView: View {
             .scrollDismissesKeyboard(.immediately)
             .scrollBounceBehavior(.always)
             // A tap off the text picked from in place lets it go.
-            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tap in
+            .simultaneousGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onEnded { tap in
                 inlineSelection.tapped(at: tap.location)
                 if !inlineSelection.isActive { dismissKeyboard() }
             })

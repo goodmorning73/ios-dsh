@@ -942,8 +942,14 @@ private struct BrowserWebView: UIViewRepresentable {
 extension EnvironmentValues {
     /// The group chat a browser on screen was opened from: the chat's picture of it has one switch
     /// for the whole group (`GroupPreviews`).
-    @Entry var browserPreviewRoom: String?
+    var browserPreviewRoom: String? {
+        get { self[FPbrowserPreviewRoomKey.self] }
+        set { self[FPbrowserPreviewRoomKey.self] = $0 }
+    }
 }
+    private struct FPbrowserPreviewRoomKey: EnvironmentKey {
+        static let defaultValue: String? = nil
+    }
 
 /// A group chat's browsers, one capsule each, over the page: the group's own and each member's that
 /// has been used, the one shown filled. A green dot: that one's agent is at work there.
