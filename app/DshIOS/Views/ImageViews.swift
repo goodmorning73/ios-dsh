@@ -300,8 +300,8 @@ struct ImageViewer: View {
                 .scaleEffect(scale)
                 .offset(offset)
                 .gesture(
-                    MagnifyGesture()
-                        .onChanged { scale = max(1, min(6, lastScale * $0.magnification)) }
+                    MagnificationGesture()
+                        .onChanged { scale = max(1, min(6, lastScale * $0)) }
                         .onEnded { _ in
                             lastScale = scale
                             if scale == 1 { withAnimation(.snappy) { offset = .zero }; lastOffset = .zero }

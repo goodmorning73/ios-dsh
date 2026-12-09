@@ -277,3 +277,8 @@ public struct FPHoverEffectOptions: OptionSet {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
 }
+
+// MARK: - scrollIndicatorsFlash（iOS 17）：16 直通
+extension View {
+    func scrollIndicatorsFlash(trigger: some Equatable) -> some View { self }
+}
